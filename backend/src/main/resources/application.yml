@@ -1,0 +1,36 @@
+server:
+  port: ${SERVER_PORT:8080}
+
+spring:
+  application:
+    name: pulsewiki-backend
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/pulsewiki}
+    username: ${SPRING_DATASOURCE_USERNAME:pulsewiki}
+    password: ${SPRING_DATASOURCE_PASSWORD:pulsewiki_dev_password}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 12MB
+
+pulsewiki:
+  jwt:
+    secret: ${JWT_SECRET:change-this-to-a-very-long-random-secret-key-at-least-32-chars}
+    access-expiration-ms: ${JWT_ACCESS_EXPIRATION_MS:1800000}
+    refresh-expiration-ms: ${JWT_REFRESH_EXPIRATION_MS:604800000}
+  ai:
+    gemini-api-key: ${GEMINI_API_KEY:}
+    gemini-chat-model: ${GEMINI_CHAT_MODEL:gemini-2.5-flash}
+    gemini-embedding-model: ${GEMINI_EMBEDDING_MODEL:text-embedding-004}
+    cohere-api-key: ${COHERE_API_KEY:}
+    cohere-rerank-model: ${COHERE_RERANK_MODEL:rerank-multilingual-v3.0}
+  storage:
+    mode: ${STORAGE_MODE:local}
+    local-dir: ${STORAGE_LOCAL_DIR:./storage}
