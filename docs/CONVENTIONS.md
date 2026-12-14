@@ -1,0 +1,91 @@
+# Quy chuẩn Thực thi (Engineering, UI & Git Conventions) — PulseWiki AI
+
+> Sổ tay quy chuẩn về Git, Code Backend/Frontend, UI Design System, Testing và đồng bộ Jira cho toàn dự án PulseWiki AI.
+
+---
+
+## 1. Quy ước Git, Nhánh & Commit
+
+### 1.1. Chiến lược Nhánh
+- **`main`:** Luôn ở trạng thái build & test **xanh CI/CD**; không đẩy code lỗi hoặc dở dang.
+- **Nhánh phát triển:** Tạo theo từng Epic/Task Jira:
+  - Tính năng mới: `feat/KAN-<id>-<mo-ta-kebab>` (VD: `feat/KAN-14-auth-pii-audit`)
+  - Sửa lỗi: `fix/KAN-<id>-<mo-ta-kebab>` (VD: `fix/KAN-25-rag-pre-filter`)
+  - Tài liệu / hạ tầng: `chore/KAN-<id>-<mo-ta-kebab>` hoặc `docs/KAN-<id>-<mo-ta-kebab>`
+
+### 1.2. Quy ước Commit (Conventional Commits)
+- Định dạng bắt buộc: `<type>(<scope>): <mô tả ngắn gọn> [KAN-xx]`
+- `type`: `feat` | `fix` | `test` | `refactor` | `docs` | `chore` | `ci` | `style`
+- `scope`: `auth` | `doc` | `idp` | `rag` | `quality` | `audit` | `billing` | `db` | `fe` | `eval` | `ci` | `context`
+- **Nguyên tắc nguyên tử:** 1 commit = 1 đầu việc trọn vẹn, có thể đọc diff dễ hiểu và rollback an toàn (không gom cả chục task vào 1 commit).
+
+### 1.3. Pre-push Gate (Kiểm tra trước khi push)
+- Chạy pass bộ kiểm chứng tương ứng phần sửa (`./gradlew test --no-daemon`, `npm run build`, `python eval/run_eval_harness.py --dry-run`).
+- Kiểm tra `git status`: tuyệt đối không commit `.env`, API key, file tạm Office (`~$*.docx`), `*.tsbuildinfo`, file upload trong `storage/`.
+- Giữ `backend/gradle/wrapper/gradle-wrapper.jar` trong Git và giữ line ending `LF` + quyền thực thi (`100755`) cho `backend/gradlew`.
+
+---
+
+## 2. Quy chuẩn Backend (Java 21 + Spring Boot 3 + Gradle)
+
+- **Build tool:** Chỉ dùng **Gradle Wrapper** (`./gradlew` / `.\gradlew.bat`), không chuyển sang Maven.
+- **Cấu trúc mỗi module** trong `com.pulsewiki.<module>`:
+  - `controller/` — Chỉ nhận/validate request (`@Valid`), gọi `Service`, trả `ResponseEntity` (không viết business logic hay truy vấn DB trong Controller).
+  - `service/` — Chứa nghiệp vụ, kiểm tra quyền, gọi `AuditService`, quản lý transaction (`@Transactional` ngắn, tách khỏi HTTP AI).
+  - `repository/` — Spring Data JPA / `JdbcTemplate` cho Native SQL (`pgvector` / `tsvector`).
+  - `entity/` & `dto/` — Tách biệt JPA Entity khỏi Request/Response DTO (dùng Java `record` cho DTO bất biến).
+- **Flyway Migration:** Đặt tại `backend/src/main/resources/db/migration/` theo chuẩn `V<số>__<mo_ta_snake_case>.sql`. **Không sửa file migration đã chạy/đã merge**, luôn tạo version `V<n+1>` mới.
+- **Múi giờ & Encoding:** UTF-8 không BOM (không tạo BOM khi sinh file trên Windows); giữ `-Duser.timezone=Asia/Ho_Chi_Minh`.
+- **Logging:** Dùng SLF4J có cấu trúc; tuyệt đối không log mật khẩu, JWT, nội dung tài liệu `RESTRICTED` hoặc raw PII.
+
+---
+
+## 3. Quy chuẩn Frontend (ReactJS 18 + Vite + TypeScript + Tailwind)
+
+- **Cấu trúc trong `frontend/src/`:**
+  - `api/` — `client.ts` (Fetch/Axios wrapper tập trung: tự gắn `Authorization: Bearer`, tự refresh khi `401 AUTH_TOKEN_EXPIRED`, chuẩn hóa bắt lỗi `error` theo [API_CONTRACT.md](API_CONTRACT.md)).
+  - `types/` — Interface/Enum TypeScript khớp 100% với [API_CONTRACT.md](API_CONTRACT.md).
+  - `components/` — Component tái sử dụng (`AppShell`, `StatusBadge`, `TriageBadge`, `ScorecardPanel`, `CitationChip`, `EmptyState`).
+  - `features/` hoặc `pages/` — Theo từng màn hình nghiệp vụ (Login/Onboarding, Wiki Workspace, AI Q&A, Smart Upload IDP, Triage & Change Proposal, Health Dashboard, Company Admin & Billing).
+- **TypeScript Strict:** Không dùng `any` tùy tiện; mọi prop và API response đều có type rõ ràng.
+- **Bảo mật UI:**
+  - Sanitize mọi nội dung Markdown/HTML do người dùng hoặc AI sinh ra bằng **`DOMPurify`** trước khi render.
+  - Không lưu thông tin nhạy cảm thừa trong `localStorage`; xóa sạch auth state ngay khi nhận `401 AUTH_TOKEN_REVOKED`.
+- **Trạng thái giao diện:** Mỗi màn hình/bảng dữ liệu bắt buộc xử lý đủ 4 trạng thái: `Loading` (skeleton/spinner), `Empty`, `Error` (hiển thị đúng `message` từ API), và `Success`.
+
+---
+
+## 4. UI Design System (Tham khảo Stitch + Nội dung SRS v3.0)
+
+- **Nguồn tham khảo bố cục:** 6 màn hình tại [docs/design/stitch/README.md](design/stitch/README.md) (`01-wiki-workspace.html` → `06-company-admin.html`).
+  - **Quy tắc dùng Stitch:** Chỉ lấy cảm hứng thẩm mỹ, tỷ lệ bố cục và ngôn ngữ thiết kế; **mọi nhãn tiếng Việt, luồng nghiệp vụ, nút thao tác và dữ liệu phải bám sát SRS v3.0** (VD: badge `CURRENT` / `SUPERSEDED`, 3 mức `Auto-Triage`, bảng điểm 5 tiêu chí, link tài liệu cũ + 2 lựa chọn khi upload trùng, trích dẫn `[1]..[n]`, trạng thái `STALE`).
+- **Bảng màu cốt lõi (Fresh Warm Editorial — nền trắng thoáng, nhấn Terracotta + AI Teal):**
+  | Token | Mã màu | Mục đích |
+  |---|---|---|
+  | `surface-canvas` | `#FFFFFF` | Nền vùng đọc/soạn thảo chính (thoáng, không ngả vàng đậm) |
+  | `surface-sidebar` | `#F8F8F7` | Nền thanh điều hướng trái, panel phụ |
+  | `surface-subtle` | `#F0F0EE` | Nền thẻ badge, khối code, bảng tiêu đề nhẹ |
+  | `brand-primary` | `#C85A3F` | Nút hành động chính (Primary CTA), trạng thái active |
+  | `brand-primary-hover` | `#B04B32` | Trạng thái hover của nút chính |
+  | `ai-accent` | `#2B7A78` | Điểm nhấn tính năng AI (badge AI, citation chip, nút Ask AI) |
+  | `text-primary` | `#1E1E1E` | Chữ tiêu đề & nội dung chính |
+  | `text-secondary` | `#5C5C5C` | Chữ mô tả phụ, metadata, timestamp |
+  | `border-subtle` | `#E5E5E2` | Đường viền mảnh ngăn khu vực |
+- **Typography:** Font **`Be Vietnam Pro`** (hỗ trợ đầy đủ dấu tiếng Việt), cỡ chữ nội dung `14px–15px`, `line-height: 1.6` cho vùng đọc tài liệu Wiki.
+
+---
+
+## 5. Quy chuẩn Testing, Review & Đồng bộ Jira
+
+### 5.1. Quy trình TDD & Phân tầng Test
+Áp dụng chu trình **`Red → Green → Refactor`** cho mọi chức năng nghiệp vụ:
+1. **Unit Test:** Nhanh, độc lập (VD: `PiiScannerService`, `QualityScorecardService`, `JwtService`, `RrfFusionService`).
+2. **Contract / WebMvc Test:** Kiểm tra hợp đồng API, status code, RBAC, schema Flyway (`HealthControllerTest`, `FlywayMigrationContractTest`).
+3. **Integration Test (Testcontainers):** Chạy trực tiếp trên `pgvector/pgvector:pg16` (Testcontainers `1.21.4`) để xác minh SQL Pre-filtering, `AT-01..AT-14`, Optimistic Locking, Version Superseding.
+4. **AI Eval Harness (`eval/`):** Chạy kiểm định bộ câu hỏi mẫu tiếng Việt, bắt buộc **0% rò rỉ quyền/tenant** và đúng nguồn trích dẫn.
+
+### 5.2. Checklist Review trước khi xong Task
+- [ ] Không vi phạm bất kỳ quy tắc nào trong 8 Quy tắc bất biến ở [AGENTS.md](../AGENTS.md).
+- [ ] Không có lỗi biên dịch, cảnh báo thừa, code chết hoặc logic lặp lại lớn (đã Refactor).
+- [ ] Toàn bộ test liên quan đã chạy thực tế và PASS (bằng chứng đầu ra thực tế, không suy đoán).
+- [ ] Đã cập nhật trạng thái tương ứng trên Jira `KAN` (`To Do → In Progress → Done`) và cập nhật [CURRENT_STATE.md](CURRENT_STATE.md) khi kết thúc nhóm/task lớn.
