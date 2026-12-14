@@ -1,0 +1,36 @@
+# Environment & Secrets
+.env
+.env.local
+.env.*.local
+
+# Backend (Java / Gradle / IDE)
+backend/build/
+backend/.gradle/
+*.class
+*.jar
+*.war
+*.log
+.idea/
+*.iml
+.vscode/
+
+# Local uploaded files
+storage/
+uploads/
+
+# Frontend (Node / Vite)
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+*.tsbuildinfo
+
+# Python / Eval
+eval/__pycache__/
+*.pyc
+.venv/
+
+# OS & Office temp lock files
+.DS_Store
+Thumbs.db
+~$*.docx
+~$*.xlsx
