@@ -1,0 +1,29 @@
+name: CD — Deploy PulseWiki AI
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    tags: ["v*"]
+
+jobs:
+  build-backend-image:
+    name: Build Backend Docker Image
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build Docker image (verification)
+        run: docker build -t pulsewiki-backend:latest ./backend
+
+      # Uncomment when GHCR / Render / Railway deployment secrets are configured:
+      # - name: Log in to GHCR
+      #   uses: docker/login-action@v3
+      #   with:
+      #     registry: ghcr.io
+      #     username: ${{ github.actor }}
+      #     password: ${{ secrets.GITHUB_TOKEN }}
+      # - name: Push image
+      #   run: |
+      #     docker tag pulsewiki-backend:latest ghcr.io/${{ github.repository_owner }}/pulsewiki-backend:latest
+      #     docker push ghcr.io/${{ github.repository_owner }}/pulsewiki-backend:latest
