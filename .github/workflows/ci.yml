@@ -14,20 +14,45 @@ jobs:
       run:
         working-directory: backend
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Set up JDK 21
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: "21"
           cache: gradle
+          cache-dependency-path: backend/build.gradle
 
       - name: Make Gradle Wrapper executable
         run: chmod +x gradlew
 
       - name: Run Unit & Integration Tests
-        run: ./gradlew test --no-daemon
+        shell: bash
+        run: |
+          set -o pipefail
+          ./gradlew test --no-daemon --stacktrace 2>&1 | tee gradle-test.log
+
+      - name: Report test failures
+        if: failure()
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import glob, xml.etree.ElementTree as ET, os
+          found = False
+          for path in sorted(glob.glob("build/test-results/test/TEST-*.xml")):
+              root = ET.parse(path).getroot()
+              for tc in root.findall("testcase"):
+                  for tag in ("failure", "error"):
+                      el = tc.find(tag)
+                      if el is not None:
+                          found = True
+                          msg = (el.attrib.get("message") or (el.text or ""))[:500].replace("\n", " | ")
+                          print(f"::error title={tc.attrib.get('classname')}.{tc.attrib.get('name')}::{msg}")
+          if not found and os.path.exists("gradle-test.log"):
+              tail = " | ".join(line.strip() for line in open("gradle-test.log", encoding="utf-8", errors="ignore").readlines()[-25:] if line.strip())
+              print(f"::error title=Gradle failure::{tail[:800]}")
+          PY
 
   frontend-build:
     name: Frontend (ReactJS + TypeScript Build)
@@ -36,10 +61,10 @@ jobs:
       run:
         working-directory: frontend
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Set up Node.js 22
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: "22"
           cache: npm
@@ -55,8 +80,8 @@ jobs:
     name: Eval Harness Dataset Validation
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - name: Validate eval dataset JSON & script syntax

@@ -55,6 +55,12 @@ dependencies {
 tasks.named('test') {
     useJUnitPlatform()
     jvmArgs '-Duser.timezone=Asia/Ho_Chi_Minh'
+    testLogging {
+        events 'passed', 'skipped', 'failed'
+        exceptionFormat = 'full'
+        showCauses = true
+        showStackTraces = true
+    }
 }
 
 tasks.named('bootRun') {
