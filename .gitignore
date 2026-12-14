@@ -8,6 +8,7 @@ backend/build/
 backend/.gradle/
 *.class
 *.jar
+!backend/gradle/wrapper/gradle-wrapper.jar
 *.war
 *.log
 .idea/
