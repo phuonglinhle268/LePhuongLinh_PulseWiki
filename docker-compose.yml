@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: pulsewiki-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-pulsewiki}
+      POSTGRES_USER: ${POSTGRES_USER:-pulsewiki}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-pulsewiki_dev_password}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pulsewiki_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-pulsewiki} -d ${POSTGRES_DB:-pulsewiki}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  pulsewiki_pgdata:
