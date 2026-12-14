@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+
+<html lang="vi"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Nạp tài liệu thông minh (IDP) — TriThức AI</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "ai-accent": "#2B7A78",
+            "on-surface": "#1C1917",
+            "primary": "#C85A3F",
+            "on-background": "#1C1917",
+            "surface-container": "#f0ede9",
+            "surface-container-low": "#F8F8F7",
+            "error": "#ba1a1a",
+            "surface": "#FFFFFF",
+            "surface-container-highest": "#e5e2dd",
+            "outline-variant": "#E4DCD1",
+            "secondary-fixed-dim": "#a2cfce",
+            "secondary": "#3a6565",
+            "primary-light": "#FDF3F0",
+            "on-tertiary-fixed-variant": "#005049",
+            "surface-dim": "#dcdad5",
+            "on-secondary-container": "#416c6c",
+            "surface-tint": "#C85A3F",
+            "outline": "#87726d",
+            "on-secondary": "#ffffff",
+            "secondary-container": "#bdebeb",
+            "surface-container-high": "#ebe8e3",
+            "error-container": "#ffdad6",
+            "on-tertiary-container": "#a9fff3",
+            "inverse-surface": "#31302d",
+            "on-primary-container": "#ffebe7",
+            "on-secondary-fixed": "#002020",
+            "tertiary-container": "#007a70",
+            "inverse-primary": "#ffb5a1",
+            "background": "#FFFFFF",
+            "tertiary-fixed": "#96f3e6",
+            "on-tertiary-fixed": "#00201d",
+            "on-error-container": "#93000a",
+            "tertiary-fixed-dim": "#7ad6ca",
+            "on-error": "#ffffff",
+            "on-surface-variant": "#6B625B",
+            "surface-bright": "#FFFFFF",
+            "primary-container": "#C85A3F",
+            "primary-hover": "#B04A31",
+            "on-tertiary": "#ffffff",
+            "on-primary-fixed": "#3b0900",
+            "primary-fixed-dim": "#ffb5a1",
+            "on-secondary-fixed-variant": "#214d4e",
+            "ai-accent-light": "#EEF7F7",
+            "secondary-fixed": "#bdebeb",
+            "surface-container-lowest": "#ffffff",
+            "inverse-on-surface": "#f3f0eb",
+            "primary-fixed": "#ffdbd1",
+            "on-primary": "#ffffff",
+            "on-primary-fixed-variant": "#78311c",
+            "surface-variant": "#e5e2dd",
+            "tertiary": "#005f57"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-md": "1rem",
+            "gutter": "1.5rem",
+            "space-xl": "2.5rem",
+            "space-lg": "1.5rem",
+            "margin": "2rem",
+            "space-sm": "0.5rem",
+            "space-xs": "0.25rem"
+          },
+          "fontFamily": {
+            "headline-lg-mobile": ["Be Vietnam Pro"],
+            "headline-md": ["Be Vietnam Pro"],
+            "label-sm": ["Inter"],
+            "display-lg-mobile": ["Be Vietnam Pro"],
+            "label-lg": ["Inter"],
+            "display-lg": ["Be Vietnam Pro"],
+            "body-md": ["Be Vietnam Pro"],
+            "label-md": ["Inter"],
+            "headline-sm": ["Be Vietnam Pro"],
+            "body-lg": ["Be Vietnam Pro"],
+            "headline-lg": ["Be Vietnam Pro"],
+            "body-sm": ["Inter"]
+          },
+          "fontSize": {
+            "headline-lg-mobile": ["22px", { "lineHeight": "30px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "headline-md": ["22px", { "lineHeight": "30px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.03em", "fontWeight": "600" }],
+            "display-lg-mobile": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.015em", "fontWeight": "700" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0em", "fontWeight": "500" }],
+            "display-lg": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "body-md": ["15px", { "lineHeight": "24px", "letterSpacing": "0em", "fontWeight": "400" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.01em", "fontWeight": "500" }],
+            "headline-sm": ["18px", { "lineHeight": "26px", "letterSpacing": "0em", "fontWeight": "600" }],
+            "body-lg": ["16px", { "lineHeight": "28px", "letterSpacing": "0em", "fontWeight": "400" }],
+            "headline-lg": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "body-sm": ["13px", { "lineHeight": "20px", "letterSpacing": "0em", "fontWeight": "400" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      vertical-align: middle;
+    }
+    /* Custom subtle scrollbar for OCR preview */
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background-color: #E4DCD1;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body-md text-body-md antialiased selection:bg-primary-light selection:text-primary-container">
+<div class="flex h-screen overflow-hidden">
+<!-- SideNavBar (Persistent Drawer) -->
+<aside class="hidden lg:flex flex-col justify-between h-full w-64 shrink-0 bg-surface-container-low border-r border-outline-variant px-space-md py-space-lg">
+<div>
+<!-- Workspace Header -->
+<div class="flex items-center gap-3 px-2 mb-space-lg">
+<div class="w-9 h-9 rounded-lg bg-primary-container text-on-primary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[20px]">auto_stories</span>
+</div>
+<div class="min-w-0">
+<h2 class="font-headline-sm text-headline-sm text-on-surface truncate leading-tight">Kho Tri Thức Doanh Nghiệp</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant truncate">Không gian làm việc chính</p>
+</div>
+</div>
+<!-- Department Selector CTA -->
+<button class="w-full flex items-center justify-between px-3 py-2 mb-space-lg rounded-lg bg-surface-container-lowest border border-outline-variant text-on-surface font-label-lg text-label-lg hover:bg-surface-container transition-colors duration-150" type="button">
+<span class="truncate">Không gian phòng ban</span>
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant">unfold_more</span>
+</button>
+<!-- Primary Navigation Tabs -->
+<nav aria-label="Điều hướng chính" class="space-y-1">
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-r-lg font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]">menu_book</span>
+<span>Trung tâm tra cứu</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-r-lg font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]">auto_awesome</span>
+<span>Hỏi đáp AI</span>
+</a>
+<!-- Active Tab: Nạp tài liệu IDP -->
+<a aria-current="page" class="flex items-center gap-3 px-3 py-2.5 rounded-r-lg font-label-lg text-label-lg text-primary-container font-semibold border-l-2 border-primary-container bg-primary-light transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">upload_file</span>
+<span>Nạp tài liệu IDP</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-r-lg font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]">fact_check</span>
+<span>Duyệt đề xuất sửa</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-r-lg font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]">monitoring</span>
+<span>Sức khỏe Tri thức</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-r-lg font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]">admin_panel_settings</span>
+<span>Quản trị Hệ thống</span>
+</a>
+</nav>
+</div>
+<!-- Footer Navigation Tabs -->
+<div class="pt-space-md border-t border-outline-variant space-y-1">
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]">person</span>
+<span>Hồ sơ cá nhân</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]">settings</span>
+<span>Cài đặt</span>
+</a>
+</div>
+</aside>
+<!-- Main Content Wrapper -->
+<div class="flex-1 flex flex-col min-w-0 overflow-hidden">
+<!-- TopNavBar -->
+<header class="bg-surface shadow-sm border-b border-outline-variant flex justify-between items-center w-full px-space-lg h-16 shrink-0 z-10">
+<!-- Left: Brand + Search -->
+<div class="flex items-center gap-space-lg flex-1 max-w-2xl">
+<div class="flex items-center gap-2 shrink-0">
+<span class="font-headline-md text-headline-md font-bold tracking-tight text-on-surface">TriThức AI</span>
+</div>
+<div class="relative flex-1 hidden sm:block max-w-md">
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2">search</span>
+<input class="w-full pl-9 pr-4 py-1.5 bg-surface-container-lowest border border-outline-variant rounded-lg font-body-sm text-body-sm text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:border-primary-container focus:ring-2 focus:ring-primary-light" placeholder="Tìm kiếm tài liệu, chính sách, quy trình..." type="text"/>
+</div>
+</div>
+<!-- Right: Actions & Profile -->
+<div class="flex items-center gap-space-sm sm:gap-space-md">
+<button class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-ai-accent-light border border-ai-accent/30 text-ai-accent font-label-lg text-label-lg hover:bg-ai-accent/10 transition-colors duration-150" type="button">
+<span class="material-symbols-outlined text-[18px]">auto_awesome</span>
+<span>Hỏi AI nhanh</span>
+</button>
+<button class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-primary-container text-on-primary font-label-lg text-label-lg hover:bg-primary-hover transition-colors duration-150" type="button">
+<span class="material-symbols-outlined text-[18px]">add</span>
+<span>Tạo tài liệu</span>
+</button>
+<button aria-label="Thông báo" class="p-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150 relative" type="button">
+<span class="material-symbols-outlined text-[22px]">notifications</span>
+<span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-primary-container"></span>
+</button>
+<img alt="Ảnh đại diện người dùng" class="w-8 h-8 rounded-full object-cover border border-outline-variant" data-alt="A professional corporate portrait of a Vietnamese female knowledge manager in her early 30s, wearing smart casual cream blazer, warm soft studio lighting, neutral paper-beige background, minimalist editorial photography style matching a calm cream and terracotta workspace aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBXfffTnVal63qNyoQry1H8XOEFLFl8Xo2l2DL4Pfh9H9ym5GkHJJeCbvT7Wa3aWHrxsuegAONJO5oti2c9CdQzUEeAoqCui5p48jQ68NsP-CLO2psyzLYauKm8k84p7Abc5FyaEXXY5_otFC7BUyhTzDGE2PRqt06X7y-aOwClvvuq9hZiGk2LP7JfXf_Ya5RqtUmJVOEKG5BDnzjTvDH2x3kTFyueAAAHulZjKtA"/>
+</div>
+</header>
+<!-- Workspace Canvas -->
+<main class="flex-1 overflow-y-auto px-space-md sm:px-space-lg py-space-lg">
+<div class="max-w-[1440px] mx-auto">
+<!-- Page Header -->
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-space-lg">
+<div>
+<div class="flex items-center gap-2 text-on-surface-variant font-label-md text-label-md mb-1">
+<span>Kho Tri Thức Doanh Nghiệp</span>
+<span class="material-symbols-outlined text-[14px]">chevron_right</span>
+<span class="text-primary-container font-semibold">Nạp tài liệu IDP</span>
+</div>
+<h1 class="font-headline-lg text-headline-lg text-on-surface">Nạp tài liệu thông minh (IDP)</h1>
+</div>
+<div class="flex items-center gap-2">
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-ai-accent-light border border-ai-accent/30 text-ai-accent font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[14px]">verified</span>
+<span>Tự động trích xuất &amp; Phân loại AI</span>
+</span>
+</div>
+</div>
+<!-- 2-Column Layout (45% Left - 55% Right) -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-start">
+<!-- LEFT COLUMN (45% -> 5 cols on 12-col grid, or custom 45/55 flex on lg) -->
+<div class="lg:col-span-5 flex flex-col gap-space-lg">
+<!-- Drag & Drop Upload Zone -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-space-lg shadow-sm">
+<div class="border-2 border-dashed border-outline-variant hover:border-primary-container rounded-xl bg-surface-container-low/60 p-space-lg text-center transition-colors duration-150 cursor-pointer">
+<div class="w-11 h-11 rounded-full bg-primary-light text-primary-container flex items-center justify-center mx-auto mb-3">
+<span class="material-symbols-outlined text-[24px]">cloud_upload</span>
+</div>
+<p class="font-label-lg text-label-lg text-on-surface mb-1">
+                    Kéo thả tài liệu vào đây hoặc <span class="text-primary-container underline underline-offset-2 font-semibold">Chọn tệp</span>
+</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+                    Hỗ trợ PDF, Word (.docx), hoặc ảnh scan (PNG, JPG) tối đa 50MB
+                  </p>
+</div>
+<!-- Currently Uploaded File Card -->
+<div class="mt-space-md p-3 rounded-lg bg-surface-container-low border border-outline-variant flex items-center justify-between gap-3">
+<div class="flex items-center gap-3 min-w-0">
+<div class="w-9 h-9 rounded-lg bg-primary-light text-primary-container flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[20px]">picture_as_pdf</span>
+</div>
+<div class="min-w-0">
+<p class="font-label-lg text-label-lg text-on-surface truncate">Chinh_sach_bao_mat_2025.pdf</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">2.4 MB • 14 trang • Đã xử lý OCR</p>
+</div>
+</div>
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-ai-accent-light border border-ai-accent/30 text-ai-accent font-label-sm text-label-sm shrink-0">
+<span class="material-symbols-outlined text-[14px]">check_circle</span>
+<span>Hoàn tất</span>
+</span>
+</div>
+</div>
+<!-- OCR Extracted Content Preview -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl shadow-sm flex flex-col overflow-hidden">
+<div class="px-space-lg py-3.5 border-b border-outline-variant bg-surface-container-low/50 flex items-center justify-between gap-2">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant">document_scanner</span>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Xem trước nội dung trích xuất</h2>
+</div>
+<!-- OCR Accuracy Indicator -->
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-ai-accent-light border border-ai-accent/30 text-ai-accent font-label-sm text-label-sm">
+<span class="w-1.5 h-1.5 rounded-full bg-ai-accent"></span>
+<span>Độ chính xác OCR: 99.2%</span>
+</span>
+</div>
+<div class="p-space-lg max-h-[460px] overflow-y-auto custom-scrollbar space-y-4 font-body-sm text-body-sm text-on-surface leading-relaxed">
+<div class="pb-3 border-b border-outline-variant/60">
+<p class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider mb-1">CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</p>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">CHÍNH SÁCH BẢO MẬT THÔNG TIN &amp; DỮ LIỆU KHÁCH HÀNG 2025</h3>
+<p class="text-on-surface-variant mt-1">Mã hiệu: CS-BM-2025/04 • Ban hành bởi: Phòng Pháp chế &amp; Bảo mật</p>
+</div>
+<div>
+<h4 class="font-label-lg text-label-lg text-on-surface font-semibold mb-1">Điều 1. Phạm vi áp dụng</h4>
+<p class="text-on-surface-variant">
+                      Chính sách này quy định các nguyên tắc, quy trình thu thập, lưu trữ, xử lý và bảo vệ dữ liệu cá nhân của khách hàng, đối tác và nhân sự nội bộ tại tất cả các đơn vị trực thuộc doanh nghiệp.
+                    </p>
+</div>
+<div>
+<h4 class="font-label-lg text-label-lg text-on-surface font-semibold mb-1">Điều 2. Phân loại dữ liệu nhạy cảm (PII)</h4>
+<p class="text-on-surface-variant">
+                      Mọi thông tin định danh cá nhân bao gồm số Căn cước công dân, tài khoản ngân hàng, hồ sơ sức khỏe và dữ liệu sinh trắc học phải được mã hóa chuẩn AES-256 trước khi lưu trữ.
+                    </p>
+</div>
+<!-- Highlighted PII Detection Sample -->
+<div class="p-3 rounded-lg bg-error-container/30 border border-error/30">
+<p class="font-label-md text-label-md text-error font-semibold mb-1 flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px]">visibility_off</span>
+<span>Mẫu dữ liệu PII được phát hiện trong tài liệu gốc (Trang 6):</span>
+</p>
+<p class="text-on-surface-variant">
+                      "...Ví dụ đối chiếu: Số CCCD <span class="px-1.5 py-0.5 rounded bg-error-container text-on-error-container font-medium">079095001234</span> và số tài khoản thanh toán <span class="px-1.5 py-0.5 rounded bg-error-container text-on-error-container font-medium">19034829102938</span> thuộc nhóm dữ liệu Mật..."
+                    </p>
+</div>
+<div>
+<h4 class="font-label-lg text-label-lg text-on-surface font-semibold mb-1">Điều 3. Trách nhiệm rà soát định kỳ</h4>
+<p class="text-on-surface-variant">
+                      Trưởng bộ phận An toàn Thông tin phối hợp cùng Phòng Pháp chế thực hiện kiểm tra tuân thủ định kỳ 06 tháng/lần và cập nhật lên Kho Tri Thức Doanh Nghiệp.
+                    </p>
+</div>
+</div>
+</div>
+</div>
+<!-- RIGHT COLUMN (55% -> 7 cols on 12-col grid) -->
+<div class="lg:col-span-7 flex flex-col gap-space-md">
+<!-- Alert Box 1: Duplicate / Similar Document -->
+<div class="p-4 rounded-xl bg-surface-container-lowest border border-outline-variant border-l-4 border-l-primary-container shadow-sm flex items-start justify-between gap-3">
+<div class="flex items-start gap-3">
+<span class="material-symbols-outlined text-[22px] text-primary-container shrink-0 mt-0.5">content_copy</span>
+<div>
+<p class="font-label-lg text-label-lg text-on-surface font-semibold">
+                      Phát hiện tài liệu tương đồng 84% với Quy định Bảo mật 2024
+                    </p>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">
+                      Hệ thống gợi ý cập nhật phiên bản mới hoặc gộp nội dung để tránh trùng lặp tri thức.
+                    </p>
+</div>
+</div>
+<button class="shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-primary-light text-primary-container font-label-md text-label-md font-semibold hover:bg-primary-container/15 transition-colors duration-150" onclick="openCompareModal()" type="button">
+<span>So sánh nhanh</span>
+<span class="material-symbols-outlined text-[16px]">open_in_new</span>
+</button>
+</div>
+<!-- Alert Box 2: Sensitive PII Data -->
+<div class="p-4 rounded-xl bg-error-container/25 border border-error/30 border-l-4 border-l-error shadow-sm flex items-start gap-3">
+<span class="material-symbols-outlined text-[22px] text-error shrink-0 mt-0.5">shield_lock</span>
+<div>
+<p class="font-label-lg text-label-lg text-on-error-container font-semibold">
+                    Phát hiện 2 số CCCD/tài khoản ngân hàng — gợi ý đặt mức Mật
+                  </p>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">
+                    Tài liệu chứa dữ liệu định danh cá nhân (PII). Hệ thống đã tự động thiết lập quyền truy cập ở mức <strong class="text-on-surface">Mật</strong>.
+                  </p>
+</div>
+</div>
+<!-- AI Auto-filled Metadata Form -->
+<form class="bg-surface-container-lowest border border-outline-variant rounded-xl p-space-lg shadow-sm space-y-space-md" id="idp-form">
+<div class="flex items-center justify-between pb-3 border-b border-outline-variant">
+<div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Thông tin phân loại tài liệu</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Kiểm tra và chỉnh sửa các trường thông tin trước khi lưu vào Wiki</p>
+</div>
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-ai-accent-light border border-ai-accent/30 text-ai-accent font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[14px]">auto_awesome</span>
+<span>AI gợi ý</span>
+</span>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-space-md">
+<!-- Loại tài liệu -->
+<div>
+<div class="flex items-center justify-between mb-1.5">
+<label class="font-label-md text-label-md text-on-surface font-semibold" for="doc-type">Loại tài liệu</label>
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-ai-accent-light text-ai-accent font-label-sm text-label-sm">AI gợi ý</span>
+</div>
+<select class="w-full px-3 py-2 bg-surface-container-lowest border border-outline-variant rounded-lg font-body-md text-body-md text-on-surface focus:outline-none focus:border-primary-container focus:ring-2 focus:ring-primary-light" id="doc-type">
+<option selected="">Chính sách nội bộ</option>
+<option>Quy trình vận hành (SOP)</option>
+<option>Hướng dẫn kỹ thuật</option>
+<option>Biểu mẫu &amp; Hợp đồng</option>
+</select>
+</div>
+<!-- Thư mục / Phòng ban -->
+<div>
+<div class="flex items-center justify-between mb-1.5">
+<label class="font-label-md text-label-md text-on-surface font-semibold" for="doc-dept">Thư mục / Phòng ban</label>
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-ai-accent-light text-ai-accent font-label-sm text-label-sm">AI gợi ý</span>
+</div>
+<select class="w-full px-3 py-2 bg-surface-container-lowest border border-outline-variant rounded-lg font-body-md text-body-md text-on-surface focus:outline-none focus:border-primary-container focus:ring-2 focus:ring-primary-light" id="doc-dept">
+<option selected="">Phòng Pháp chế &amp; Bảo mật</option>
+<option>Phòng Công nghệ thông tin</option>
+<option>Phòng Nhân sự (HR)</option>
+<option>Phòng Vận hành</option>
+</select>
+</div>
+</div>
+<!-- Tiêu đề gợi ý -->
+<div>
+<div class="flex items-center justify-between mb-1.5">
+<label class="font-label-md text-label-md text-on-surface font-semibold" for="doc-title">Tiêu đề gợi ý</label>
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-ai-accent-light text-ai-accent font-label-sm text-label-sm">AI gợi ý</span>
+</div>
+<input class="w-full px-3 py-2 bg-surface-container-lowest border border-outline-variant rounded-lg font-body-md text-body-md text-on-surface focus:outline-none focus:border-primary-container focus:ring-2 focus:ring-primary-light" id="doc-title" type="text" value="Chính sách Bảo mật Thông tin &amp; Dữ liệu Khách hàng 2025"/>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-space-md">
+<!-- Ngày hiệu lực -->
+<div>
+<div class="flex items-center justify-between mb-1.5">
+<label class="font-label-md text-label-md text-on-surface font-semibold" for="doc-date">Ngày hiệu lực</label>
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-ai-accent-light text-ai-accent font-label-sm text-label-sm">AI gợi ý</span>
+</div>
+<div class="relative">
+<input class="w-full px-3 py-2 bg-surface-container-lowest border border-outline-variant rounded-lg font-body-md text-body-md text-on-surface focus:outline-none focus:border-primary-container focus:ring-2 focus:ring-primary-light" id="doc-date" type="text" value="15/04/2025"/>
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none">calendar_today</span>
+</div>
+</div>
+<!-- Mức bảo mật -->
+<div>
+<div class="flex items-center justify-between mb-1.5">
+<label class="font-label-md text-label-md text-on-surface font-semibold" for="doc-security">Mức bảo mật</label>
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-ai-accent-light text-ai-accent font-label-sm text-label-sm">AI gợi ý</span>
+</div>
+<select class="w-full px-3 py-2 bg-surface-container-lowest border border-outline-variant rounded-lg font-body-md text-body-md text-on-surface focus:outline-none focus:border-primary-container focus:ring-2 focus:ring-primary-light" id="doc-security">
+<option value="public">Công khai nội bộ</option>
+<option value="internal">Hạn chế phòng ban</option>
+<option selected="" value="confidential">Mật</option>
+<option value="strict">Tuyệt mật</option>
+</select>
+</div>
+</div>
+<!-- Thẻ tag -->
+<div>
+<div class="flex items-center justify-between mb-1.5">
+<label class="font-label-md text-label-md text-on-surface font-semibold" for="doc-tags">Thẻ tag</label>
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-ai-accent-light text-ai-accent font-label-sm text-label-sm">AI gợi ý</span>
+</div>
+<input class="w-full px-3 py-2 bg-surface-container-lowest border border-outline-variant rounded-lg font-body-md text-body-md text-on-surface focus:outline-none focus:border-primary-container focus:ring-2 focus:ring-primary-light" id="doc-tags" type="text" value="bảo mật, pii, tuân thủ"/>
+<div class="flex flex-wrap gap-2 mt-2">
+<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-surface-container-low border border-outline-variant text-on-surface font-label-md text-label-md"># bảo mật</span>
+<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-surface-container-low border border-outline-variant text-on-surface font-label-md text-label-md"># pii</span>
+<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-surface-container-low border border-outline-variant text-on-surface font-label-md text-label-md"># tuân thủ</span>
+</div>
+</div>
+<!-- Action Buttons -->
+<div class="pt-space-md border-t border-outline-variant flex flex-col-reverse sm:flex-row items-center justify-end gap-3">
+<button class="w-full sm:w-auto px-5 py-2.5 rounded-lg bg-surface-container-lowest border border-outline-variant text-on-surface font-label-lg text-label-lg hover:bg-surface-container-low transition-colors duration-150" onclick="showToast('Đã lưu bản nháp tài liệu vào không gian cá nhân.')" type="button">
+                    Lưu nháp
+                  </button>
+<button class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-lg bg-primary-container text-on-primary font-label-lg text-label-lg hover:bg-primary-hover transition-colors duration-150" onclick="showToast('Đã xác nhận và lưu tài liệu vào Kho Tri Thức Wiki!')" type="button">
+<span class="material-symbols-outlined text-[18px]">check_circle</span>
+<span>Xác nhận &amp; Lưu vào Wiki</span>
+</button>
+</div>
+</form>
+</div>
+</div>
+</div>
+</main>
+</div>
+</div>
+<!-- Quick Compare Modal -->
+<div class="hidden fixed inset-0 z-50 bg-on-surface/40 backdrop-blur-[1px] flex items-center justify-center p-4" id="compare-modal">
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl max-w-2xl w-full p-space-lg shadow-lg">
+<div class="flex items-center justify-between pb-3 border-b border-outline-variant mb-4">
+<h3 class="font-headline-sm text-headline-sm text-on-surface">So sánh nhanh: Bản 2024 vs Bản 2025</h3>
+<button class="p-1 rounded-lg text-on-surface-variant hover:bg-surface-container-low" onclick="closeCompareModal()" type="button">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-4 font-body-sm text-body-sm mb-5">
+<div class="p-3 rounded-lg bg-surface-container-low border border-outline-variant">
+<p class="font-label-md text-label-md text-on-surface-variant font-semibold mb-1">Quy định Bảo mật 2024 (Hiện có)</p>
+<p class="text-on-surface-variant">Áp dụng chuẩn mã hóa AES-128 cho dữ liệu lưu trữ. Chưa có quy định chi tiết về dữ liệu sinh trắc học.</p>
+</div>
+<div class="p-3 rounded-lg bg-ai-accent-light border border-ai-accent/30">
+<p class="font-label-md text-label-md text-ai-accent font-semibold mb-1">Chính sách Bảo mật 2025 (Mới)</p>
+<p class="text-on-surface">Nâng cấp lên chuẩn AES-256, bổ sung quy định bảo vệ dữ liệu sinh trắc học và kiểm tra tuân thủ 06 tháng/lần.</p>
+</div>
+</div>
+<div class="flex justify-end gap-2">
+<button class="px-4 py-2 rounded-lg bg-primary-container text-on-primary font-label-lg text-label-lg hover:bg-primary-hover" onclick="closeCompareModal()" type="button">Đã hiểu</button>
+</div>
+</div>
+</div>
+<!-- Toast Notification -->
+<div class="hidden fixed bottom-6 right-6 z-50 flex items-center gap-2.5 px-4 py-3 rounded-xl bg-inverse-surface text-inverse-on-surface shadow-lg font-label-lg text-label-lg" id="toast">
+<span class="material-symbols-outlined text-[20px] text-tertiary-fixed-dim">check_circle</span>
+<span id="toast-message"></span>
+</div>
+<script>
+    function openCompareModal() {
+      document.getElementById('compare-modal').classList.remove('hidden');
+    }
+    function closeCompareModal() {
+      document.getElementById('compare-modal').classList.add('hidden');
+    }
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-message').textContent = msg;
+      toast.classList.remove('hidden');
+      setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 3000);
+    }
+  </script>
+</body></html>
