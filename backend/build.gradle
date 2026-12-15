@@ -22,6 +22,10 @@ repositories {
     mavenCentral()
 }
 
+configurations {
+    mockitoAgent
+}
+
 ext {
     jjwtVersion = '0.12.6'
     set('testcontainers.version', '1.21.4')
@@ -50,11 +54,15 @@ dependencies {
     testImplementation 'org.testcontainers:junit-jupiter'
     testImplementation 'org.testcontainers:postgresql'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    mockitoAgent('net.bytebuddy:byte-buddy-agent') { transitive = false }
 }
 
 tasks.named('test') {
     useJUnitPlatform()
-    jvmArgs '-Duser.timezone=Asia/Ho_Chi_Minh'
+    jvmArgs '-Duser.timezone=Asia/Ho_Chi_Minh', '-Dnet.bytebuddy.experimental=true'
+    doFirst {
+        jvmArgs "-javaagent:${configurations.mockitoAgent.singleFile.absolutePath}"
+    }
     testLogging {
         events 'passed', 'skipped', 'failed'
         exceptionFormat = 'full'
