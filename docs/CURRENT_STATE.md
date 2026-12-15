@@ -1,23 +1,24 @@
 # Trạng thái Hiện tại & Bàn giao Phiên (Current State / Handoff)
 
-> **Cập nhật lần cuối:** `2026-12-14` · **Nhánh hiện tại:** `main` · **CI/CD:** Xanh 100% (4/4 jobs PASS)
+> **Cập nhật lần cuối:** `2026-12-15` · **Nhánh hiện tại:** `main` · **CI/CD:** Xanh 100% (4/4 jobs PASS)
 > *File duy nhất cần đọc kèm [AGENTS.md](../AGENTS.md) khi bắt đầu phiên mới hoặc chuyển giao sang Agent khác.*
 
 ---
 
-## 1. Tiến độ theo Kế hoạch Đợt 1 (`P0 Core MVP`)
+## 1. Tiến độ theo Lộ trình Cắt Lát Dọc (Vertical Slice — Đợt 1 `P0 Core MVP`)
 
 - **Jira Project:** `KAN` (`PulseWiki` — `https://phuonglinhle.atlassian.net/jira/software/projects/KAN`)
 - **GitHub Repo:** `https://github.com/phuonglinhle268/LePhuongLinh_PulseWiki`
+- **Chiến lược triển khai:** Mỗi nhóm kết hợp **BE + QA + FE** (Vertical Slice) để test đầu-cuối trực tiếp trên trình duyệt ngay khi xong từng chặng.
 
-| Nhóm / Epic | Jira | Trạng thái | Ghi chú chính |
+| Nhóm / Epic | Jira (Thứ tự `01.` → `53.`) | Trạng thái | Đầu ra chạy được cuối chặng |
 |---|---|---|---|
-| **Nhóm 1: Khung dự án, DB & Harness** | `KAN-4` (`KAN-5..13`, `KAN-87..96`) | **DONE** | Backend Gradle + Flyway `V1..V3` + Testcontainers `pgvector`, Frontend Vite + Tailwind + Stitch tokens, Eval Harness, CI/CD xanh 4/4 |
-| **Nhóm 2: Auth, Multi-tenant, PII & Audit** | `KAN-14` (`KAN-15..21`, `KAN-97..108`) | **NEXT (Tiếp theo)** | Chưa bắt đầu — tạo nhánh `feat/KAN-14-auth-pii-audit` |
-| **Nhóm 3: Wiki, Versioning, IDP & Auto-Triage** | `KAN-22` (`KAN-23..32`) | Pending | Phụ thuộc Nhóm 2 |
-| **Nhóm 4: Hybrid RAG, Citations & Eval** | `KAN-33` (`KAN-34..47`) | Pending | Phụ thuộc Nhóm 3 |
-| **Nhóm 5: Quality Loop, Proposals, Billing & FE Admin** | `KAN-48` (`KAN-49..56`) | Pending | Phụ thuộc Nhóm 4 |
-| **Nhóm 6: Full Acceptance Test (`AT-01..14`) & Deploy** | `KAN-57` (`KAN-58..62`) | Pending | Hoàn thiện phát hành Đợt 1 |
+| **Nhóm 1: Hạ tầng, Context & Database** | `KAN-4` (`01. KAN-5` → `09. KAN-13`) | **DONE** | Backend Gradle + Flyway `V1..V3` + Testcontainers `pgvector`, Frontend Vite/Tailwind, Eval Harness, CI/CD xanh 4/4 |
+| **Nhóm 2: Auth, Tổ chức, PII, Audit & FE Login/Admin** | `KAN-14` (`10. KAN-15` → `19. KAN-56`) | **NEXT (Tiếp theo)** | Đăng ký/đăng nhập JWT trên web, quản trị Phòng ban/User/PII/Audit Log + test `AT-01/03/04/10` |
+| **Nhóm 3: Lõi Wiki, Phiên bản, Smart Upload IDP & FE Workspace** | `KAN-22` (`20. KAN-23` → `31. KAN-53`) | Pending | Đọc/soạn Wiki, upload IDP phát hiện tài liệu cũ + 2 lựa chọn, `v1.0/v2.0` trên web + test `AT-03/07/13` |
+| **Nhóm 4: Hybrid RAG, Tóm tắt/So sánh & FE Hỏi đáp AI** | `KAN-33` (`32. KAN-34` → `39. KAN-52`) | Pending | **Core Product Demo:** Hỏi đáp AI Split-View có citation `[1]..[n]`, tóm tắt & diff 2 phiên bản + Security RAG Harness |
+| **Nhóm 5: Auto-Triage, Change Proposal, Quota Mock & FE Dashboard** | `KAN-48` (`40. KAN-41` → `48. KAN-55`) | Pending | Scorecard 5 tiêu chí, duyệt Diff Proposal / `STALE`, Health Dashboard & Quota gói mock + test `AT-06/11/14` |
+| **Nhóm 6: AI Eval Harness, Review, Fixbug & Deployment** | `KAN-57` (`49. KAN-58` → `53. KAN-62`) | Pending | Eval dataset thật, E2E `AT-01..14`, Refactor & Live Demo |
 
 ---
 
@@ -33,16 +34,16 @@
 - **Frontend (`frontend/`):** ReactJS 18 + Vite 6 + TypeScript + Tailwind CSS (đã gắn token màu Stitch & `AppShell.tsx`, `src/api/client.ts`). `npm run build` PASS.
 - **Eval (`eval/`):** `rag_eval_dataset.json` + `run_eval_harness.py` (`--dry-run` PASS).
 - **CI/CD (`.github/workflows/`):**
-  - `CI — Build & Test Harness` (`ci.yml`): Backend + Frontend + Eval **PASS** (0 warning, dùng `actions/checkout@v7`, `setup-java@v6`, `setup-node@v7`, `setup-python@v7`).
+  - `CI — Build & Test Harness` (`ci.yml`): Backend + Frontend + Eval **PASS** (0 warning, `actions/checkout@v7`, `setup-java@v6`, `setup-node@v7`, `setup-python@v7`).
   - `CD — Deploy PulseWiki AI` (`deploy.yml`): Build Backend Docker Image **PASS**.
 
 ---
 
 ## 3. Lưu ý Môi trường & Quyết định Kỹ thuật Đã chốt
 
-- **Múi giờ PostgreSQL 16 Docker:** Windows JDK có thể gửi `Asia/Saigon` (bị PostgreSQL 16 từ chối) → đã khóa `-Duser.timezone=Asia/Ho_Chi_Minh` trong `PulseWikiApplication.java` và `backend/build.gradle`.
-- **Docker Engine 29.x + Testcontainers:** Bắt buộc giữ `testcontainers.version = '1.21.4'` trong `backend/build.gradle` để `MigrationIntegrationTest` không bị skip.
-- **Gradle Wrapper trong Git:** Luôn giữ ngoại lệ `!backend/gradle/wrapper/gradle-wrapper.jar` trong `.gitignore` và `eol=lf` cho `backend/gradlew` trong `.gitattributes`.
+- **Múi giờ PostgreSQL 16 Docker:** Khóa `-Duser.timezone=Asia/Ho_Chi_Minh` trong `PulseWikiApplication.java` và `backend/build.gradle`.
+- **Docker Engine 29.x + Testcontainers:** Giữ `testcontainers.version = '1.21.4'` trong `backend/build.gradle`.
+- **Gradle Wrapper trong Git:** Giữ ngoại lệ `!backend/gradle/wrapper/gradle-wrapper.jar` trong `.gitignore` và `eol=lf` cho `backend/gradlew` trong `.gitattributes`.
 - **Windows PowerShell:** Tránh tạo UTF-8 BOM khi viết file Java/SQL.
 - **Giao diện Stitch:** 6 file HTML tại `docs/design/stitch/` là khung thẩm mỹ tham khảo; nội dung & luồng thực tế bám SRS `v3.0`.
 
@@ -50,13 +51,15 @@
 
 ## 4. Việc cần làm Ngay khi Mở Phiên Mới (Next Steps)
 
-1. Tạo nhánh `feat/KAN-14-auth-pii-audit` từ `main` và chuyển các task Nhóm 2 trên Jira sang `In Progress`.
-2. Triển khai lần lượt **Nhóm 2 (`KAN-15` → `KAN-21`)** theo TDD (`Red → Green → Refactor`):
-   - `KAN-15`: JWT (`JwtService`, `UserPrincipal`, `JwtAuthFilter` kiểm tra `token_version` & `org.status`), `AuthController` (login/refresh/change-password, khóa 15p sau 5 lần sai).
-   - `KAN-16`: `POST /api/v1/auth/register-workspace` (tạo Org, phòng ban `Chung`, gói `FREE`, `COMPANY_ADMIN`).
-   - `KAN-17`: CRUD Phòng ban cố định (chặn xóa nếu còn tài liệu active), quản lý User/Role/Dept (tăng `token_version`), `PUT /api/v1/orgs/settings`.
-   - `KAN-18`: Integration tests Auth, chống IDOR (`AT-01`) & thu hồi token tức thì (`AT-04`).
-   - `KAN-19`: `PiiScannerService` cục bộ (Regex VN + quy tắc bảng lương + 3 chế độ `BLOCK / MASK_BEFORE_AI / RESTRICTED_NO_AI` + Output Filter).
-   - `KAN-20`: `AuditService` append-only (0 raw PII) + `GET /api/v1/audit-logs`.
-   - `KAN-21`: TDD tests cho PII & Audit (`AT-03`, `AT-10`).
-3. Sau khi pass toàn bộ test & CI xanh, cập nhật lại file `docs/CURRENT_STATE.md` này và chuyển trạng thái Jira Nhóm 2 sang `Done`.
+Triển khai trọn vẹn **Nhóm 2 (`KAN-14`: `10. KAN-15` → `19. KAN-56`)** theo TDD (`Red → Green → Refactor`) rồi test đầu-cuối trên trình duyệt:
+1. `10. KAN-15` `[BE]`: JWT (`JwtService`, `UserPrincipal`, `JwtAuthFilter` kiểm tra `token_version` & `org.status`), `AuthController` (login/refresh/change-password, khóa 15p sau 5 lần sai).
+2. `11. KAN-16` `[BE]`: `POST /api/v1/auth/register-workspace` (tạo Org, phòng ban `Chung`, gói `FREE`, `COMPANY_ADMIN`).
+3. `12. KAN-17` `[BE]`: CRUD Phòng ban cố định (chặn xóa nếu còn tài liệu active), quản lý User/Role/Dept (tăng `token_version`), `PUT /api/v1/orgs/settings`.
+4. `13. KAN-18` `[QA]`: Integration tests Auth, chống IDOR (`AT-01`) & thu hồi token tức thì (`AT-04`).
+5. `14. KAN-19` `[BE]`: `PiiScannerService` cục bộ (Regex VN + quy tắc bảng lương + 3 chế độ `BLOCK / MASK_BEFORE_AI / RESTRICTED_NO_AI` + Output Filter).
+6. `15. KAN-20` `[BE]`: `AuditService` append-only (0 raw PII) + `GET /api/v1/audit-logs`.
+7. `16. KAN-21` `[QA]`: TDD tests cho PII & Audit (`AT-03`, `AT-10`).
+8. `17. KAN-49` `[FE]`: `AppShell` (Header tìm nhanh `Ctrl+K`, thông báo, Sidebar cây phòng ban) & hoàn thiện `api/client.ts` (JWT + auto-refresh).
+9. `18. KAN-50` `[FE]`: Trang Đăng nhập & Đăng ký Workspace nối API thật.
+10. `19. KAN-56` `[FE]`: Trang Quản trị Công ty theo Tab (Phòng ban, User/Role, PII Policy, Audit Log & khung Bảng giá mock).
+11. Sau khi pass toàn bộ test BE + build FE + test tay trên web & CI xanh, cập nhật `docs/CURRENT_STATE.md` và chuyển Jira Nhóm 2 sang `Done`.
