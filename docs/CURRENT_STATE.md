@@ -1,6 +1,6 @@
 # Trạng thái Hiện tại & Bàn giao Phiên (Current State / Handoff)
 
-> **Cập nhật lần cuối:** `2026-12-15` · **Nhánh hiện tại:** `main` · **CI/CD:** Xanh 100% (4/4 jobs PASS)
+> **Cập nhật lần cuối:** `2026-12-15` · **Nhánh hiện tại:** `feat/KAN-14-auth-pii-audit` · **CI/CD (`main`):** Xanh 100% (4/4 jobs PASS)
 > *File duy nhất cần đọc kèm [AGENTS.md](../AGENTS.md) khi bắt đầu phiên mới hoặc chuyển giao sang Agent khác.*
 
 ---
@@ -30,7 +30,8 @@
     - `V1__init_schema.sql`: 13 bảng P0 + `document_acl`, extensions `pgcrypto`, `vector`, `pg_trgm`.
     - `V2__indexes_and_fts.sql`: `HNSW`, `GIN ('simple')`, `idx_docs_rag_filter`, `idx_versions_hash`.
     - `V3__seed_plans_and_demo_orgs.sql`: 3 gói (`FREE 10GB`, `PRO 500GB`, `BUSINESS 2TB`), 2 org tách biệt (`alpha-tech`, `beta-corp`), 5 user demo (mật khẩu dev `PulseWiki@2026`), bộ tài liệu mẫu gồm `v1.0 SUPERSEDED` + `v2.0 CURRENT` và 1 tài liệu `RESTRICTED` (`ai_indexable = false`).
-  - Test hiện có (5/5 PASS cả local lẫn CI): `HealthControllerTest`, `FlywayMigrationContractTest` (3 cases), `MigrationIntegrationTest` (Testcontainers `1.21.4`).
+    - `V4__fix_demo_user_passwords.sql`: sửa hash BCrypt(10) của 5 user demo từ `V3` khớp thật với `PulseWiki@2026` bằng `pgcrypto`.
+  - Test hiện có (37/37 PASS trên Testcontainers `1.21.4`): `JwtServiceTest` (7), `JwtAuthFilterTest` (7), `AuthServiceTest` (11), `AuthIntegrationTest` (7), `HealthControllerTest` (1), `FlywayMigrationContractTest` (3), `MigrationIntegrationTest` (1).
 - **Frontend (`frontend/`):** ReactJS 18 + Vite 6 + TypeScript + Tailwind CSS (đã gắn token màu Stitch & `AppShell.tsx`, `src/api/client.ts`). `npm run build` PASS.
 - **Eval (`eval/`):** `rag_eval_dataset.json` + `run_eval_harness.py` (`--dry-run` PASS).
 - **CI/CD (`.github/workflows/`):**
@@ -52,8 +53,8 @@
 ## 4. Việc cần làm Ngay khi Mở Phiên Mới (Next Steps)
 
 Triển khai trọn vẹn **Nhóm 2 (`KAN-14`: `10. KAN-15` → `19. KAN-56`)** theo TDD (`Red → Green → Refactor`) rồi test đầu-cuối trên trình duyệt:
-1. `10. KAN-15` `[BE]`: JWT (`JwtService`, `UserPrincipal`, `JwtAuthFilter` kiểm tra `token_version` & `org.status`), `AuthController` (login/refresh/change-password, khóa 15p sau 5 lần sai).
-2. `11. KAN-16` `[BE]`: `POST /api/v1/auth/register-workspace` (tạo Org, phòng ban `Chung`, gói `FREE`, `COMPANY_ADMIN`).
+1. ~~`10. KAN-15` `[BE]`~~ **[DONE trên `feat/KAN-14-auth-pii-audit`]:** JWT (`JwtService`, `UserPrincipal`, `JwtAuthFilter` kiểm tra `token_version` & `org.status`), `AuthController` (`login`, `refresh`, `change-password`, `me`, khóa 15p sau 5 lần sai), `AuditEventService` (append-only, 0 PII), `V4__fix_demo_user_passwords.sql`, chuẩn hóa phân tầng thư mục BE/FE.
+2. `11. KAN-16` `[BE]` **(Tiếp theo):** `POST /api/v1/auth/register-workspace` (tạo Org, phòng ban `Chung`, gói `FREE`, `COMPANY_ADMIN`).
 3. `12. KAN-17` `[BE]`: CRUD Phòng ban cố định (chặn xóa nếu còn tài liệu active), quản lý User/Role/Dept (tăng `token_version`), `PUT /api/v1/orgs/settings`.
 4. `13. KAN-18` `[QA]`: Integration tests Auth, chống IDOR (`AT-01`) & thu hồi token tức thì (`AT-04`).
 5. `14. KAN-19` `[BE]`: `PiiScannerService` cục bộ (Regex VN + quy tắc bảng lương + 3 chế độ `BLOCK / MASK_BEFORE_AI / RESTRICTED_NO_AI` + Output Filter).
