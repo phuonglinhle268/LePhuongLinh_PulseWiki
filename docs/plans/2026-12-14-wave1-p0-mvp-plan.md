@@ -45,7 +45,7 @@
 **Đầu ra kiểm chứng đầu-cuối:** Đăng ký Workspace mới, đăng nhập JWT thật trên trình duyệt, quản lý Phòng ban cố định / User / Role / Chính sách PII, xem Audit Log, và kiểm chứng tự động chống IDOR (`AT-01`), thu hồi phiên tức thì (`AT-04`), lọc PII sạch (`AT-03`, `AT-10`).
 - [x] `10. KAN-15` `[BE]` JWT Auth (`login`, `refresh`, `change-password`), khóa 15p sau 5 lần sai & kiểm tra `token_version`
 - [x] `11. KAN-16` `[BE]` API đăng ký Workspace cơ bản (`POST /api/v1/auth/register-workspace`)
-- [ ] `12. KAN-17` `[BE]` API quản lý Phòng ban cố định, User/Role & chính sách PII/rà soát (`orgs/settings`)
+- [x] `12. KAN-17` `[BE]` API quản lý Phòng ban cố định, User/Role & chính sách PII/rà soát (`orgs/settings`)
 - [ ] `13. KAN-18` `[QA]` Test TDD Auth, chống IDOR (`AT-01`) & thu hồi token tức thì (`AT-04`)
 - [ ] `14. KAN-19` `[BE]` `PiiScannerService` cục bộ Pre-LLM (Regex VN, quy tắc bảng lương & Output Filter)
 - [ ] `15. KAN-20` `[BE]` `AuditService` bất biến (0 raw PII) & API tra cứu `GET /api/v1/audit-logs`

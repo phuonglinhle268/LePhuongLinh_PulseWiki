@@ -31,7 +31,7 @@
     - `V2__indexes_and_fts.sql`: `HNSW`, `GIN ('simple')`, `idx_docs_rag_filter`, `idx_versions_hash`.
     - `V3__seed_plans_and_demo_orgs.sql`: 3 gói (`FREE 10GB`, `PRO 500GB`, `BUSINESS 2TB`), 2 org tách biệt (`alpha-tech`, `beta-corp`), 5 user demo (mật khẩu dev `PulseWiki@2026`), bộ tài liệu mẫu gồm `v1.0 SUPERSEDED` + `v2.0 CURRENT` và 1 tài liệu `RESTRICTED` (`ai_indexable = false`).
     - `V4__fix_demo_user_passwords.sql`: sửa hash BCrypt(10) của 5 user demo từ `V3` khớp thật với `PulseWiki@2026` bằng `pgcrypto`.
-  - Test hiện có (47/47 PASS trên Testcontainers `1.21.4`): `JwtServiceTest` (7), `JwtAuthFilterTest` (7), `AuthServiceTest` (11), `WorkspaceRegistrationServiceTest` (5), `AuthIntegrationTest` (7), `RegisterWorkspaceIntegrationTest` (5), `HealthControllerTest` (1), `FlywayMigrationContractTest` (3), `MigrationIntegrationTest` (1).
+  - Test hiện có (59/59 PASS trên Testcontainers `1.21.4`): `JwtServiceTest` (7), `JwtAuthFilterTest` (7), `AuthServiceTest` (11), `WorkspaceRegistrationServiceTest` (5), `OrgAdminServicesTest` (8), `AuthIntegrationTest` (7), `RegisterWorkspaceIntegrationTest` (5), `OrgAdminIntegrationTest` (4), `HealthControllerTest` (1), `FlywayMigrationContractTest` (3), `MigrationIntegrationTest` (1).
 - **Frontend (`frontend/`):** ReactJS 18 + Vite 6 + TypeScript + Tailwind CSS (đã gắn token màu Stitch & `AppShell.tsx`, `src/api/client.ts`). `npm run build` PASS.
 - **Eval (`eval/`):** `rag_eval_dataset.json` + `run_eval_harness.py` (`--dry-run` PASS).
 - **CI/CD (`.github/workflows/`):**
@@ -55,8 +55,8 @@
 Triển khai trọn vẹn **Nhóm 2 (`KAN-14`: `10. KAN-15` → `19. KAN-56`)** theo TDD (`Red → Green → Refactor`) rồi test đầu-cuối trên trình duyệt:
 1. ~~`10. KAN-15` `[BE]`~~ **[DONE trên `feat/KAN-14-auth-pii-audit`]:** JWT (`JwtService`, `UserPrincipal`, `JwtAuthFilter` kiểm tra `token_version` & `org.status`), `AuthController` (`login`, `refresh`, `change-password`, `me`, khóa 15p sau 5 lần sai), `AuditEventService` (append-only, 0 PII), `V4__fix_demo_user_passwords.sql`, chuẩn hóa phân tầng thư mục BE/FE.
 2. ~~`11. KAN-16` `[BE]`~~ **[DONE trên `feat/KAN-14-auth-pii-audit`]:** `POST /api/v1/auth/register-workspace` (tạo Org + `join_code` + slug tự động hỗ trợ tiếng Việt, phòng ban mặc định `Chung`, gói `FREE` qua `billing.SubscriptionProvisioningService`, tài khoản `COMPANY_ADMIN`, trả JWT dùng ngay, validate chặt họ tên/email, chặn trùng email/slug `409`).
-3. `12. KAN-17` `[BE]` **(Tiếp theo):** CRUD Phòng ban cố định (chặn xóa nếu còn tài liệu active), quản lý User/Role/Dept (tăng `token_version`), `PUT /api/v1/orgs/settings`.
-4. `13. KAN-18` `[QA]`: Integration tests Auth, chống IDOR (`AT-01`) & thu hồi token tức thì (`AT-04`).
+3. ~~`12. KAN-17` `[BE]`~~ **[DONE trên `feat/KAN-14-auth-pii-audit`]:** CRUD Phòng ban cố định (`/api/v1/departments/**`, kiểm tra trần `max_departments` gói, chặn xóa `409 DEPARTMENT_HAS_ACTIVE_DOCS`), quản lý User/Role/Dept (`/api/v1/users/**`, tăng `token_version` thu hồi JWT tức thì, bắt buộc bàn giao `reassignOwnerId` khi khóa `Doc Owner`, bảo vệ Admin cuối cùng), `GET/PUT /api/v1/orgs/settings` (`reviewCycleDays`, `piiPolicy`, `ragMinRerankScore`), + hỗ trợ JDK 21/24/26 trong `build.gradle`.
+4. `13. KAN-18` `[QA]` **(Tiếp theo):** Integration tests Auth, chống IDOR (`AT-01`) & thu hồi token tức thì (`AT-04`).
 5. `14. KAN-19` `[BE]`: `PiiScannerService` cục bộ (Regex VN + quy tắc bảng lương + 3 chế độ `BLOCK / MASK_BEFORE_AI / RESTRICTED_NO_AI` + Output Filter).
 6. `15. KAN-20` `[BE]`: `AuditService` append-only (0 raw PII) + `GET /api/v1/audit-logs`.
 7. `16. KAN-21` `[QA]`: TDD tests cho PII & Audit (`AT-03`, `AT-10`).
