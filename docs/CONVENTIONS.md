@@ -40,6 +40,7 @@
   - Cây `src/test/java/com/pulsewiki/...` gương theo đúng cấu trúc package của `src/main/java`.
 - **Flyway Migration:** Đặt tại `backend/src/main/resources/db/migration/` theo chuẩn `V<số>__<mo_ta_snake_case>.sql`. **Không sửa file migration đã chạy/đã merge**, luôn tạo version `V<n+1>` mới.
 - **Múi giờ & Encoding:** UTF-8 không BOM (không tạo BOM khi sinh file trên Windows); giữ `-Duser.timezone=Asia/Ho_Chi_Minh`.
+- **Chú thích & Comment code:** Bắt buộc viết **Javadoc và comment nội dòng rõ ràng bằng tiếng Việt** (có dấu đầy đủ) giải thích vai trò class, quy tắc nghiệp vụ (`BR-*`, `UC-*`, `AT-*`) và các bước xử lý bảo mật quan trọng cho cả Backend, Frontend và Test.
 - **Logging:** Dùng SLF4J có cấu trúc; tuyệt đối không log mật khẩu, JWT, nội dung tài liệu `RESTRICTED` hoặc raw PII.
 
 ---
