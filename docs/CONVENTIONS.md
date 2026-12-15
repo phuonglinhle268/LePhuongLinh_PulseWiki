@@ -8,9 +8,9 @@
 
 ### 1.1. Chiến lược Nhánh
 - **`main`:** Luôn ở trạng thái build & test **xanh CI/CD**; không đẩy code lỗi hoặc dở dang.
-- **Nhánh phát triển:** Tạo theo từng Epic/Task Jira:
-  - Tính năng mới: `feat/KAN-<id>-<mo-ta-kebab>` (VD: `feat/KAN-14-auth-pii-audit`)
-  - Sửa lỗi: `fix/KAN-<id>-<mo-ta-kebab>` (VD: `fix/KAN-25-rag-pre-filter`)
+- **Nhánh phát triển:** Chỉ tạo nhánh theo từng **Nhóm / Epic lớn** (không tạo nhánh riêng lẻ cho từng task con bên trong Epic):
+  - Nhóm / Epic tính năng mới: `feat/KAN-<epic-id>-<mo-ta-kebab>` (VD: `feat/KAN-14-auth-pii-audit`, `feat/KAN-22-wiki-idp`)
+  - Sửa lỗi độc lập: `fix/KAN-<id>-<mo-ta-kebab>` (VD: `fix/KAN-25-rag-pre-filter`)
   - Tài liệu / hạ tầng: `chore/KAN-<id>-<mo-ta-kebab>` hoặc `docs/KAN-<id>-<mo-ta-kebab>`
 
 ### 1.2. Quy ước Commit (Conventional Commits)
@@ -29,11 +29,15 @@
 ## 2. Quy chuẩn Backend (Java 21 + Spring Boot 3 + Gradle)
 
 - **Build tool:** Chỉ dùng **Gradle Wrapper** (`./gradlew` / `.\gradlew.bat`), không chuyển sang Maven.
-- **Cấu trúc mỗi module** trong `com.pulsewiki.<module>`:
+- **Cấu trúc bắt buộc cho mỗi module** trong `com.pulsewiki.<module>` *(tuyệt đối không dồn phẳng nhiều tầng vào 1 thư mục)*:
   - `controller/` — Chỉ nhận/validate request (`@Valid`), gọi `Service`, trả `ResponseEntity` (không viết business logic hay truy vấn DB trong Controller).
-  - `service/` — Chứa nghiệp vụ, kiểm tra quyền, gọi `AuditService`, quản lý transaction (`@Transactional` ngắn, tách khỏi HTTP AI).
+  - `service/` — Chứa nghiệp vụ, kiểm tra quyền, gọi `AuditEventService`, quản lý transaction (`@Transactional` ngắn, tách khỏi HTTP AI).
   - `repository/` — Spring Data JPA / `JdbcTemplate` cho Native SQL (`pgvector` / `tsvector`).
-  - `entity/` & `dto/` — Tách biệt JPA Entity khỏi Request/Response DTO (dùng Java `record` cho DTO bất biến).
+  - `model/entity/` & `model/enums/` — Tách riêng JPA Entity và Enum domain khỏi DTO.
+  - `dto/request/` & `dto/response/` — Tách riêng Request DTO và Response DTO (dùng Java `record` bất biến).
+  - `security/` *(với module `auth`)* — `JwtService`, `JwtAuthFilter`, `JwtProperties`, `JwtClaims`, `UserPrincipal`.
+  - Riêng `com.pulsewiki.common/` chia rõ: `config/`, `controller/`, `exception/`, `dto/response/`.
+  - Cây `src/test/java/com/pulsewiki/...` gương theo đúng cấu trúc package của `src/main/java`.
 - **Flyway Migration:** Đặt tại `backend/src/main/resources/db/migration/` theo chuẩn `V<số>__<mo_ta_snake_case>.sql`. **Không sửa file migration đã chạy/đã merge**, luôn tạo version `V<n+1>` mới.
 - **Múi giờ & Encoding:** UTF-8 không BOM (không tạo BOM khi sinh file trên Windows); giữ `-Duser.timezone=Asia/Ho_Chi_Minh`.
 - **Logging:** Dùng SLF4J có cấu trúc; tuyệt đối không log mật khẩu, JWT, nội dung tài liệu `RESTRICTED` hoặc raw PII.
@@ -42,11 +46,13 @@
 
 ## 3. Quy chuẩn Frontend (ReactJS 18 + Vite + TypeScript + Tailwind)
 
-- **Cấu trúc trong `frontend/src/`:**
-  - `api/` — `client.ts` (Fetch/Axios wrapper tập trung: tự gắn `Authorization: Bearer`, tự refresh khi `401 AUTH_TOKEN_EXPIRED`, chuẩn hóa bắt lỗi `error` theo [API_CONTRACT.md](API_CONTRACT.md)).
-  - `types/` — Interface/Enum TypeScript khớp 100% với [API_CONTRACT.md](API_CONTRACT.md).
-  - `components/` — Component tái sử dụng (`AppShell`, `StatusBadge`, `TriageBadge`, `ScorecardPanel`, `CitationChip`, `EmptyState`).
-  - `features/` hoặc `pages/` — Theo từng màn hình nghiệp vụ (Login/Onboarding, Wiki Workspace, AI Q&A, Smart Upload IDP, Triage & Change Proposal, Health Dashboard, Company Admin & Billing).
+- **Cấu trúc bắt buộc trong `frontend/src/`** *(chia rõ theo chức năng & tầng, không dồn phẳng)*:
+  - `api/` — `client.ts` (HTTP wrapper tập trung: tự gắn `Authorization: Bearer`, tự refresh khi `401 AUTH_TOKEN_EXPIRED`, chuẩn hóa bắt lỗi `error` theo [API_CONTRACT.md](API_CONTRACT.md)) và tách riêng file API theo module (`auth.api.ts`, `org.api.ts`, `document.api.ts`, `rag.api.ts`...).
+  - `types/` — Tách Interface/Enum TypeScript theo module (`common.types.ts`, `auth.types.ts`, `document.types.ts`...) khớp 100% với [API_CONTRACT.md](API_CONTRACT.md).
+  - `layouts/` — Khung bố cục dùng chung (`AppShell.tsx`, `AuthLayout.tsx`).
+  - `components/common/` & `components/<domain>/` — Tách UI tái sử dụng chung (`StatusBadge`, `EmptyState`, `ConfirmModal`) khỏi component theo nghiệp vụ (`TriageBadge`, `ScorecardPanel`, `CitationChip`).
+  - `hooks/` & `utils/` — Custom hooks (`useAuth`, `useDebounce`) và helper dùng chung (`sanitizeHtml`, `formatDate`).
+  - `pages/<feature>/` — Mỗi màn hình nghiệp vụ có thư mục riêng (VD: `pages/auth/`, `pages/wiki/`, `pages/rag/`, `pages/idp/`, `pages/triage/`, `pages/dashboard/`, `pages/admin/`).
 - **TypeScript Strict:** Không dùng `any` tùy tiện; mọi prop và API response đều có type rõ ràng.
 - **Bảo mật UI:**
   - Sanitize mọi nội dung Markdown/HTML do người dùng hoặc AI sinh ra bằng **`DOMPurify`** trước khi render.

@@ -1,4 +1,4 @@
-package com.pulsewiki.common;
+package com.pulsewiki.common.controller;
 
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.http.ResponseEntity;
