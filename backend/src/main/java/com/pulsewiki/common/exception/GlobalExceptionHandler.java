@@ -3,6 +3,7 @@ package com.pulsewiki.common.exception;
 import com.pulsewiki.common.dto.response.ApiErrorResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -86,6 +87,16 @@ public class GlobalExceptionHandler {
                         HttpStatus.FORBIDDEN.value(),
                         "AUTH_FORBIDDEN",
                         "Bạn không có quyền thực hiện thao tác này."
+                ));
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ApiErrorResponse> handleDataIntegrityViolation(DataIntegrityViolationException ex) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(ApiErrorResponse.of(
+                        HttpStatus.CONFLICT.value(),
+                        "RESOURCE_ALREADY_EXISTS",
+                        "Dữ liệu bị trùng lặp hoặc vi phạm ràng buộc duy nhất."
                 ));
     }
 

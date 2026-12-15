@@ -3,12 +3,16 @@ package com.pulsewiki.auth.controller;
 import com.pulsewiki.auth.dto.request.ChangePasswordRequest;
 import com.pulsewiki.auth.dto.request.LoginRequest;
 import com.pulsewiki.auth.dto.request.RefreshTokenRequest;
+import com.pulsewiki.auth.dto.request.RegisterWorkspaceRequest;
 import com.pulsewiki.auth.dto.response.AuthTokenResponse;
 import com.pulsewiki.auth.dto.response.ChangePasswordResponse;
+import com.pulsewiki.auth.dto.response.RegisterWorkspaceResponse;
 import com.pulsewiki.auth.dto.response.UserProfileResponse;
 import com.pulsewiki.auth.security.UserPrincipal;
 import com.pulsewiki.auth.service.AuthService;
+import com.pulsewiki.auth.service.WorkspaceRegistrationService;
 import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -22,9 +26,22 @@ import org.springframework.web.bind.annotation.RestController;
 public class AuthController {
 
     private final AuthService authService;
+    private final WorkspaceRegistrationService workspaceRegistrationService;
 
-    public AuthController(AuthService authService) {
+    public AuthController(
+            AuthService authService,
+            WorkspaceRegistrationService workspaceRegistrationService
+    ) {
         this.authService = authService;
+        this.workspaceRegistrationService = workspaceRegistrationService;
+    }
+
+    @PostMapping("/register-workspace")
+    public ResponseEntity<RegisterWorkspaceResponse> registerWorkspace(
+            @Valid @RequestBody RegisterWorkspaceRequest request
+    ) {
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(workspaceRegistrationService.registerWorkspace(request));
     }
 
     @PostMapping("/login")
