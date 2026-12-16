@@ -79,6 +79,11 @@
   | `text-secondary` | `#5C5C5C` | Chữ mô tả phụ, metadata, timestamp |
   | `border-subtle` | `#E5E5E2` | Đường viền mảnh ngăn khu vực |
 - **Typography:** Font **`Be Vietnam Pro`** (hỗ trợ đầy đủ dấu tiếng Việt), cỡ chữ nội dung `14px–15px`, `line-height: 1.6` cho vùng đọc tài liệu Wiki.
+- **Quy chuẩn Đồng nhất Thị giác toàn ứng dụng (Áp dụng cho mọi trang FE hiện tại & tương lai):**
+  - **Thương hiệu nhất quán:** Dùng chung biểu trưng `PulseWikiLogo` (Terracotta → AI Teal) và dải nhấn chuyển sắc mảnh (`from-brand via-[#D47A5E] to-ai`) trên đỉnh thanh Header, khối Hero và các hộp thoại Modal.
+  - **Chiều sâu & khoảng thở:** Ưu tiên bố cục ít card, nhiều khoảng thở (gộp nhóm chỉ số vào dải liền mạch thay vì nhiều ô tách rời); dùng nền chuyển sắc ấm có chiều sâu (`bg-auth-atmosphere` / `bg-workspace-atmosphere` / `bg-hero-editorial`) kết hợp đồ họa vector **Mạng Tri thức AI** (`AiKnowledgeGraphCanvas`), **tuyệt đối không dùng emoji làm icon**.
+  - **Văn phong sản phẩm sạch:** Tuyệt đối không đưa mã công việc (`KAN-*`), phân nhóm (`Nhóm *`, `P0`, `AT-*`, `BR-*`), mã lỗi kỹ thuật (`HTTP 4xx/5xx`, tên cột DB, đường dẫn `/api/v1/...`) hay tài khoản mẫu lên giao diện người dùng cuối.
+  - **Biểu mẫu & Popover chuẩn UX:** Lỗi nhập liệu hiển thị đỏ ngay dưới từng ô (kiểm tra đồng thời mọi trường); ô mật khẩu luôn có nút ẩn/hiện (`PasswordInput`); mọi popover/modal đều có nút `X` đóng trực tiếp và tự thoát khi nhấn ra ngoài màn hình hoặc bấm `Esc`.
 
 ---
 
