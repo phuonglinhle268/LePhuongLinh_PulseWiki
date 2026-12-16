@@ -1,5 +1,9 @@
 /**
- * Điểm cấu hình định tuyến (Router) và bảo vệ quyền truy cập cho luồng Đăng nhập & Đăng ký Workspace (KAN-50).
+ * Điểm cấu hình định tuyến (Router) và bảo vệ quyền truy cập (RBAC Route Guards) cho PulseWiki AI Frontend.
+ *
+ * - /login, /register: Trang công khai (tự chuyển về / nếu đã có phiên hợp lệ).
+ * - /: Tổng quan Workspace trong AppShell.
+ * - /admin: Trang Quản trị Công ty 5 Tab (chỉ cho COMPANY_ADMIN & DOC_OWNER).
  */
 
 import type { ReactNode } from "react";
@@ -10,6 +14,7 @@ import { LoadingState } from "./components/common/LoadingState";
 import { LoginPage } from "./pages/auth/LoginPage";
 import { RegisterWorkspacePage } from "./pages/auth/RegisterWorkspacePage";
 import { WorkspaceHomePage } from "./pages/dashboard/WorkspaceHomePage";
+import { CompanyAdminPage } from "./pages/admin/CompanyAdminPage";
 import type { Role } from "./types/auth.types";
 
 /** Bảo vệ các tuyến đường yêu cầu đã đăng nhập và (tùy chọn) đúng vai trò RBAC. */
@@ -87,6 +92,14 @@ export function App() {
             element={
               <ProtectedRoute>
                 <WorkspaceHomePage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin"
+            element={
+              <ProtectedRoute allowedRoles={["COMPANY_ADMIN", "DOC_OWNER"]}>
+                <CompanyAdminPage />
               </ProtectedRoute>
             }
           />
