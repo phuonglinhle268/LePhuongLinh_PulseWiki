@@ -2,7 +2,229 @@
 @tailwind components;
 @tailwind utilities;
 
-body {
-  background-color: #ffffff;
-  color: #1c1917;
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background-color: #ffffff;
+    color: #1c1917;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  /* Con trỏ tay rõ ràng cho các phần tử tương tác */
+  button:not(:disabled),
+  a[href] {
+    cursor: pointer;
+  }
+}
+
+/* Các chuyển động tinh tế tạo chiều sâu và sức sống cho giao diện */
+@keyframes fadeUpIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes popIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes floatSlow {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes floatReverse {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(7px);
+  }
+}
+
+@keyframes orbDrift {
+  0%,
+  100% {
+    transform: translate(0px, 0px) scale(1);
+  }
+  50% {
+    transform: translate(18px, -14px) scale(1.06);
+  }
+}
+
+@keyframes pulseRing {
+  0% {
+    transform: scale(0.88);
+    opacity: 0.7;
+  }
+  70% {
+    transform: scale(1.65);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.65);
+    opacity: 0;
+  }
+}
+
+@keyframes flowDash {
+  from {
+    stroke-dashoffset: 48;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes shimmerSweep {
+  0% {
+    transform: translateX(-120%) skewX(-18deg);
+  }
+  100% {
+    transform: translateX(220%) skewX(-18deg);
+  }
+}
+
+@layer utilities {
+  .animate-fade-up {
+    animation: fadeUpIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .animate-pop-in {
+    animation: popIn 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .animate-float-slow {
+    animation: floatSlow 6.5s ease-in-out infinite;
+  }
+
+  .animate-float-reverse {
+    animation: floatReverse 7.5s ease-in-out infinite;
+  }
+
+  .animate-orb-drift {
+    animation: orbDrift 14s ease-in-out infinite;
+  }
+
+  .animate-pulse-ring {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: pulseRing 3.4s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
+  }
+
+  .animate-flow-dash {
+    animation: flowDash 2.6s linear infinite;
+  }
+
+  .animate-flow-dash-slow {
+    animation: flowDash 4.2s linear infinite;
+  }
+
+  /* Nền ánh sáng ấm dịu (Fresh Warm Editorial) dùng cho hero và khung xác thực */
+  .bg-editorial-glow {
+    background-image:
+      radial-gradient(circle at 12% 14%, rgba(200, 90, 63, 0.1) 0%, transparent 45%),
+      radial-gradient(circle at 88% 82%, rgba(43, 122, 120, 0.1) 0%, transparent 48%);
+  }
+
+  /* Nền chuyển sắc đa lớp có chiều sâu cho màn hình Đăng nhập / Đăng ký */
+  .bg-auth-atmosphere {
+    background-color: #faf7f2;
+    background-image:
+      radial-gradient(ellipse 65% 55% at 18% 28%, rgba(200, 90, 63, 0.14) 0%, transparent 62%),
+      radial-gradient(ellipse 60% 55% at 84% 78%, rgba(43, 122, 120, 0.14) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 45% at 52% 12%, rgba(235, 224, 210, 0.55) 0%, transparent 65%),
+      linear-gradient(135deg, #fbf9f5 0%, #f5efe8 50%, #f4f7f6 100%);
+  }
+
+  /* Nền ánh sáng ấm cực nhẹ đồng bộ cho toàn bộ vùng làm việc bên trong ứng dụng */
+  .bg-workspace-atmosphere {
+    background-color: #fdfcfa;
+    background-image:
+      radial-gradient(ellipse 52% 40% at 94% 4%, rgba(43, 122, 120, 0.065) 0%, transparent 65%),
+      radial-gradient(ellipse 46% 36% at 6% 0%, rgba(200, 90, 63, 0.06) 0%, transparent 62%),
+      linear-gradient(180deg, #fcfaf7 0%, #ffffff 34%, #ffffff 100%);
+  }
+
+  /* Nền Hero Editorial sống động cho Trang chủ và đầu trang Quản trị */
+  .bg-hero-editorial {
+    background-color: #faf6f0;
+    background-image:
+      radial-gradient(ellipse 60% 80% at 88% 22%, rgba(43, 122, 120, 0.12) 0%, transparent 65%),
+      radial-gradient(ellipse 55% 75% at 12% 85%, rgba(200, 90, 63, 0.11) 0%, transparent 65%),
+      linear-gradient(125deg, #fcf9f5 0%, #f6f0e8 55%, #f1f7f6 100%);
+  }
+
+  .bg-editorial-dots {
+    background-image: radial-gradient(rgba(28, 25, 23, 0.065) 1px, transparent 1px);
+    background-size: 22px 22px;
+  }
+
+  /* Hiệu ứng vệt sáng lướt tinh tế khi di chuột vào nút hành động chính */
+  .btn-editorial-primary {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn-editorial-primary::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    width: 45%;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(255, 255, 255, 0.24) 50%,
+      transparent 100%
+    );
+    transform: translateX(-140%) skewX(-18deg);
+    pointer-events: none;
+  }
+
+  .btn-editorial-primary:hover:not(:disabled)::after {
+    animation: shimmerSweep 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+/* Tôn trọng tùy chọn giảm chuyển động của hệ điều hành */
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-up,
+  .animate-pop-in,
+  .animate-float-slow,
+  .animate-float-reverse,
+  .animate-orb-drift,
+  .animate-pulse-ring,
+  .animate-flow-dash,
+  .animate-flow-dash-slow {
+    animation: none !important;
+  }
+  .btn-editorial-primary:hover::after {
+    animation: none !important;
+  }
+  * {
+    scroll-behavior: auto !important;
+  }
 }

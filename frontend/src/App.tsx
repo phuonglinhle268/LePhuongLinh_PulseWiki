@@ -1,50 +1,55 @@
-import { useEffect, useState } from "react";
+/**
+ * Điểm cấu hình định tuyến cơ bản cho khung AppShell & Tổng quan Workspace (KAN-49).
+ */
+
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { AuthProvider, useAuth } from "./hooks/useAuth";
 import { AppShell } from "./layouts/AppShell";
-import { fetchHealth, HealthStatus } from "./api/client";
+import { LoadingState } from "./components/common/LoadingState";
+import { WorkspaceHomePage } from "./pages/dashboard/WorkspaceHomePage";
 
-export function App() {
-  const [health, setHealth] = useState<HealthStatus | null>(null);
-  const [error, setError] = useState<string | null>(null);
+/** Màn hình bảo vệ cơ bản cho khung AppShell trước khi nối trang Đăng nhập (KAN-50). */
+function WorkspaceShellView() {
+  const { user, isInitializing } = useAuth();
 
-  useEffect(() => {
-    fetchHealth()
-      .then(setHealth)
-      .catch((err: Error) => setError(err.message));
-  }, []);
+  if (isInitializing) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-workspace-atmosphere">
+        <LoadingState message="Đang xác thực phiên làm việc..." />
+      </div>
+    );
+  }
+
+  if (!user) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-auth-atmosphere p-6 text-center">
+        <div className="max-w-md rounded-2xl bg-white/95 border border-line p-8 shadow-lg space-y-2">
+          <h1 className="text-xl font-bold text-ink">PulseWiki.ai</h1>
+          <p className="text-sm text-ink-muted">
+            Vui lòng đăng nhập để truy cập không gian tri thức nội bộ.
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <AppShell>
-      <div className="space-y-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">PulseWiki AI — Khung Dự Án Đợt 1 (P0)</h1>
-          <p className="text-ink-muted text-sm mt-1">
-            Nền tảng Wiki &amp; Quản trị Tri thức Nội bộ tích hợp AI (Hybrid RAG lọc quyền, Pre-LLM PII, Auto-Triage).
-          </p>
-        </div>
-
-        <div className="p-4 rounded-xl border border-line bg-sidebar space-y-2 text-sm">
-          <div className="font-semibold">Trạng thái kết nối Backend API</div>
-          {health ? (
-            <div className="flex flex-wrap gap-2">
-              <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700">
-                API: {health.status}
-              </span>
-              <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-ai-soft text-ai">
-                PostgreSQL: {health.database}
-              </span>
-              <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-brand-soft text-brand">
-                pgvector: {health.pgvector ? "ENABLED" : "NOT_READY"}
-              </span>
-            </div>
-          ) : error ? (
-            <div className="text-xs text-ink-muted">
-              Chưa kết nối tới Backend ({error}). Hãy khởi chạy Docker PostgreSQL và Spring Boot Backend.
-            </div>
-          ) : (
-            <div className="text-xs text-ink-muted">Đang kiểm tra kết nối...</div>
-          )}
-        </div>
-      </div>
+      <WorkspaceHomePage />
     </AppShell>
+  );
+}
+
+/** Gốc ứng dụng PulseWiki AI. */
+export function App() {
+  return (
+    <AuthProvider>
+      <BrowserRouter>
+        <Routes>
+          <Route path="/" element={<WorkspaceShellView />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </BrowserRouter>
+    </AuthProvider>
   );
 }
