@@ -48,7 +48,7 @@
 - [x] `12. KAN-17` `[BE]` API quản lý Phòng ban cố định, User/Role & chính sách PII/rà soát (`orgs/settings`)
 - [x] `13. KAN-18` `[QA]` Test TDD Auth, chống IDOR (`AT-01`) & thu hồi token tức thì (`AT-04`)
 - [x] `14. KAN-19` `[BE]` `PiiScannerService` cục bộ Pre-LLM (Regex VN, quy tắc bảng lương & Output Filter)
-- [ ] `15. KAN-20` `[BE]` `AuditService` bất biến (0 raw PII) & API tra cứu `GET /api/v1/audit-logs`
+- [x] `15. KAN-20` `[BE]` `AuditService` bất biến (0 raw PII) & API tra cứu `GET /api/v1/audit-logs`
 - [ ] `16. KAN-21` `[QA]` Test TDD cho `PiiScannerService` & `AuditService` (`AT-03`, `AT-10`)
 - [ ] `17. KAN-49` `[FE]` Dựng `AppShell` (Header tìm nhanh `Ctrl+K`, thông báo, Sidebar cây phòng ban) & `api/client.ts`
 - [ ] `18. KAN-50` `[FE]` Dựng trang Đăng nhập & Đăng ký Workspace
