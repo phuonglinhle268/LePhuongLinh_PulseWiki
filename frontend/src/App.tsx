@@ -1,15 +1,30 @@
 /**
- * Điểm cấu hình định tuyến cơ bản cho khung AppShell & Tổng quan Workspace (KAN-49).
+ * Điểm cấu hình định tuyến (Router) và bảo vệ quyền truy cập (RBAC Route Guards) cho PulseWiki AI Frontend.
+ *
+ * - /login, /register: Trang công khai (tự chuyển về / nếu đã có phiên hợp lệ).
+ * - /: Tổng quan Workspace trong AppShell.
+ * - /admin: Trang Quản trị Công ty 5 Tab (chỉ cho COMPANY_ADMIN & DOC_OWNER).
  */
 
+import type { ReactNode } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { AuthProvider, useAuth } from "./hooks/useAuth";
 import { AppShell } from "./layouts/AppShell";
 import { LoadingState } from "./components/common/LoadingState";
+import { LoginPage } from "./pages/auth/LoginPage";
+import { RegisterWorkspacePage } from "./pages/auth/RegisterWorkspacePage";
 import { WorkspaceHomePage } from "./pages/dashboard/WorkspaceHomePage";
+import { CompanyAdminPage } from "./pages/admin/CompanyAdminPage";
+import type { Role } from "./types/auth.types";
 
-/** Màn hình bảo vệ cơ bản cho khung AppShell trước khi nối trang Đăng nhập (KAN-50). */
-function WorkspaceShellView() {
+/** Bảo vệ các tuyến đường yêu cầu đã đăng nhập và (tùy chọn) đúng vai trò RBAC. */
+function ProtectedRoute({
+  children,
+  allowedRoles,
+}: {
+  children: ReactNode;
+  allowedRoles?: Role[];
+}) {
   const { user, isInitializing } = useAuth();
 
   if (isInitializing) {
@@ -21,23 +36,33 @@ function WorkspaceShellView() {
   }
 
   if (!user) {
+    return <Navigate to="/login" replace />;
+  }
+
+  if (allowedRoles && !allowedRoles.includes(user.role)) {
+    return <Navigate to="/" replace />;
+  }
+
+  return <AppShell>{children}</AppShell>;
+}
+
+/** Tuyến đường chỉ dành cho khách chưa đăng nhập (Đăng nhập / Đăng ký Workspace). */
+function PublicOnlyRoute({ children }: { children: ReactNode }) {
+  const { user, isInitializing } = useAuth();
+
+  if (isInitializing) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-auth-atmosphere p-6 text-center">
-        <div className="max-w-md rounded-2xl bg-white/95 border border-line p-8 shadow-lg space-y-2">
-          <h1 className="text-xl font-bold text-ink">PulseWiki.ai</h1>
-          <p className="text-sm text-ink-muted">
-            Vui lòng đăng nhập để truy cập không gian tri thức nội bộ.
-          </p>
-        </div>
+      <div className="min-h-screen flex items-center justify-center bg-auth-atmosphere">
+        <LoadingState message="Đang kiểm tra phiên đăng nhập..." />
       </div>
     );
   }
 
-  return (
-    <AppShell>
-      <WorkspaceHomePage />
-    </AppShell>
-  );
+  if (user) {
+    return <Navigate to="/" replace />;
+  }
+
+  return <>{children}</>;
 }
 
 /** Gốc ứng dụng PulseWiki AI. */
@@ -46,7 +71,38 @@ export function App() {
     <AuthProvider>
       <BrowserRouter>
         <Routes>
-          <Route path="/" element={<WorkspaceShellView />} />
+          <Route
+            path="/login"
+            element={
+              <PublicOnlyRoute>
+                <LoginPage />
+              </PublicOnlyRoute>
+            }
+          />
+          <Route
+            path="/register"
+            element={
+              <PublicOnlyRoute>
+                <RegisterWorkspacePage />
+              </PublicOnlyRoute>
+            }
+          />
+          <Route
+            path="/"
+            element={
+              <ProtectedRoute>
+                <WorkspaceHomePage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin"
+            element={
+              <ProtectedRoute allowedRoles={["COMPANY_ADMIN", "DOC_OWNER"]}>
+                <CompanyAdminPage />
+              </ProtectedRoute>
+            }
+          />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </BrowserRouter>

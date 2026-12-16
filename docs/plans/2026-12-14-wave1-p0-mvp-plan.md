@@ -41,7 +41,7 @@
 
 ---
 
-### Nhóm 2 (`KAN-14`): Xác thực, Tổ chức, PII, Audit & FE Login/Admin (`M1, M7`) — **[NEXT]** (`10.` → `19.`)
+### Nhóm 2 (`KAN-14`): Xác thực, Tổ chức, PII, Audit & FE Login/Admin (`M1, M7`) — **[DONE]** (`10.` → `19.`)
 **Đầu ra kiểm chứng đầu-cuối:** Đăng ký Workspace mới, đăng nhập JWT thật trên trình duyệt, quản lý Phòng ban cố định / User / Role / Chính sách PII, xem Audit Log, và kiểm chứng tự động chống IDOR (`AT-01`), thu hồi phiên tức thì (`AT-04`), lọc PII sạch (`AT-03`, `AT-10`).
 - [x] `10. KAN-15` `[BE]` JWT Auth (`login`, `refresh`, `change-password`), khóa 15p sau 5 lần sai & kiểm tra `token_version`
 - [x] `11. KAN-16` `[BE]` API đăng ký Workspace cơ bản (`POST /api/v1/auth/register-workspace`)
@@ -50,13 +50,13 @@
 - [x] `14. KAN-19` `[BE]` `PiiScannerService` cục bộ Pre-LLM (Regex VN, quy tắc bảng lương & Output Filter)
 - [x] `15. KAN-20` `[BE]` `AuditService` bất biến (0 raw PII) & API tra cứu `GET /api/v1/audit-logs`
 - [x] `16. KAN-21` `[QA]` Test TDD cho `PiiScannerService` & `AuditService` (`AT-03`, `AT-10`)
-- [ ] `17. KAN-49` `[FE]` Dựng `AppShell` (Header tìm nhanh `Ctrl+K`, thông báo, Sidebar cây phòng ban) & `api/client.ts`
-- [ ] `18. KAN-50` `[FE]` Dựng trang Đăng nhập & Đăng ký Workspace
-- [ ] `19. KAN-56` `[FE]` Dựng trang Quản trị Công ty theo Tab (Phòng ban, User/Role, PII Policy, Audit Log & khung Bảng giá mock)
+- [x] `17. KAN-49` `[FE]` Dựng `AppShell` (Header tìm nhanh `Ctrl+K`, thông báo, Sidebar cây phòng ban) & `api/client.ts`
+- [x] `18. KAN-50` `[FE]` Dựng trang Đăng nhập & Đăng ký Workspace
+- [x] `19. KAN-56` `[FE]` Dựng trang Quản trị Công ty theo Tab (Phòng ban, User/Role, PII Policy, Audit Log & khung Bảng giá mock)
 
 ---
 
-### Nhóm 3 (`KAN-22`): Lõi Wiki, Phiên bản, Smart Upload IDP & FE Workspace (`M2, M3`) (`20.` → `31.`)
+### Nhóm 3 (`KAN-22`): Lõi Wiki, Phiên bản, Smart Upload IDP & FE Workspace (`M2, M3`) — **[NEXT]** (`20.` → `31.`)
 **Đầu ra kiểm chứng đầu-cuối:** Tạo/sửa trang Wiki trực tiếp trên web (`DOMPurify`, chống ghi đè `lock_version`), tải file thông minh (Magic Bytes, quét PII cục bộ, phát hiện tài liệu cũ kèm link + 2 lựa chọn), nâng phiên bản `v1.0 (SUPERSEDED) → v2.0 (CURRENT)` không xóa bản cũ, tách `TX1/TX2` + `Retry Index`.
 - [ ] `20. KAN-23` `[BE]` `FileStorageService` (UUID key, chống Path Traversal) & kiểm tra Magic Bytes `<= 10MB`
 - [ ] `21. KAN-24` `[BE]` CRUD Wiki với Optimistic Locking (`lock_version`), 3 mức bảo mật & cờ `ai_indexable`
