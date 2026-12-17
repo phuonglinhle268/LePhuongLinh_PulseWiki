@@ -56,9 +56,9 @@
 
 ---
 
-### Nhóm 3 (`KAN-22`): Lõi Wiki, Phiên bản, Smart Upload IDP & FE Workspace (`M2, M3`) — **[NEXT]** (`20.` → `31.`)
+### Nhóm 3 (`KAN-22`): Lõi Wiki, Phiên bản, Smart Upload IDP & FE Workspace (`M2, M3`) — **[IN PROGRESS]** (`20.` → `31.`)
 **Đầu ra kiểm chứng đầu-cuối:** Tạo/sửa trang Wiki trực tiếp trên web (`DOMPurify`, chống ghi đè `lock_version`), tải file thông minh (Magic Bytes, quét PII cục bộ, phát hiện tài liệu cũ kèm link + 2 lựa chọn), nâng phiên bản `v1.0 (SUPERSEDED) → v2.0 (CURRENT)` không xóa bản cũ, tách `TX1/TX2` + `Retry Index`.
-- [ ] `20. KAN-23` `[BE]` `FileStorageService` (UUID key, chống Path Traversal) & kiểm tra Magic Bytes `<= 10MB`
+- [x] `20. KAN-23` `[BE]` `FileStorageService` (UUID key, chống Path Traversal) & kiểm tra Magic Bytes `<= 10MB`
 - [ ] `21. KAN-24` `[BE]` CRUD Wiki với Optimistic Locking (`lock_version`), 3 mức bảo mật & cờ `ai_indexable`
 - [ ] `22. KAN-25` `[BE]` `DocumentVersionService` (`CURRENT / SUPERSEDED`), Rollback, Archive & Soft Delete xóa chunks
 - [ ] `23. KAN-26` `[BE]` API tải file gốc có kiểm tra quyền & API gắn cờ báo lỗi tài liệu (`flag`)
