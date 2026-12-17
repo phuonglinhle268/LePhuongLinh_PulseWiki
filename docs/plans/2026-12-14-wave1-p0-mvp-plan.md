@@ -63,7 +63,7 @@
 - [x] `22. KAN-25` `[BE]` `DocumentVersionService` (`CURRENT / SUPERSEDED`), Rollback, Archive & Soft Delete xóa chunks
 - [x] `23. KAN-26` `[BE]` API tải file gốc có kiểm tra quyền & API gắn cờ báo lỗi tài liệu (`flag`)
 - [x] `24. KAN-27` `[QA]` Test TDD vòng đời tài liệu, `lock_version` & phiên bản `CURRENT/SUPERSEDED` (`AT-13`)
-- [ ] `25. KAN-28` `[BE]` `TextExtractorService` (Tika/PDFBox) & `ChunkingService` (overlap + page/section)
+- [x] `25. KAN-28` `[BE]` `TextExtractorService` (Tika/PDFBox) & `ChunkingService` (overlap + page/section)
 - [ ] `26. KAN-29` `[AI]` `GeminiClient` (Multimodal OCR tiếng Việt, Metadata JSON & Batch Embedding)
 - [ ] `27. KAN-30` `[BE]` `POST /api/v1/idp/analyze` (PII Pre-LLM + phát hiện tài liệu cũ kèm link & 2 lựa chọn)
 - [ ] `28. KAN-31` `[BE]` `POST /api/v1/idp/commit` & `retry-index` (tách `TX1 PENDING` & `TX2 INDEXED/FAILED`)
