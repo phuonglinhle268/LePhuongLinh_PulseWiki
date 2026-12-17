@@ -61,7 +61,7 @@
 - [x] `20. KAN-23` `[BE]` `FileStorageService` (UUID key, chống Path Traversal) & kiểm tra Magic Bytes `<= 10MB`
 - [x] `21. KAN-24` `[BE]` CRUD Wiki với Optimistic Locking (`lock_version`), 3 mức bảo mật & cờ `ai_indexable`
 - [x] `22. KAN-25` `[BE]` `DocumentVersionService` (`CURRENT / SUPERSEDED`), Rollback, Archive & Soft Delete xóa chunks
-- [ ] `23. KAN-26` `[BE]` API tải file gốc có kiểm tra quyền & API gắn cờ báo lỗi tài liệu (`flag`)
+- [x] `23. KAN-26` `[BE]` API tải file gốc có kiểm tra quyền & API gắn cờ báo lỗi tài liệu (`flag`)
 - [ ] `24. KAN-27` `[QA]` Test TDD vòng đời tài liệu, `lock_version` & phiên bản `CURRENT/SUPERSEDED` (`AT-13`)
 - [ ] `25. KAN-28` `[BE]` `TextExtractorService` (Tika/PDFBox) & `ChunkingService` (overlap + page/section)
 - [ ] `26. KAN-29` `[AI]` `GeminiClient` (Multimodal OCR tiếng Việt, Metadata JSON & Batch Embedding)
