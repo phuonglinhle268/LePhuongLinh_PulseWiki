@@ -54,5 +54,5 @@
 
 Triển khai **Nhóm 3 (`KAN-22`: `20. KAN-23` → `31. KAN-53`)** trên nhánh `feat/KAN-22-wiki-idp`:
 1. ~~`20. KAN-23` `[BE]`~~ **[DONE trên `feat/KAN-22-wiki-idp`]:** `StorageProperties`, `AllowedFileType`, `FileValidationService` (Magic Bytes PDF/DOCX-OOXML/PNG/JPG/TXT/MD, giới hạn `<= 10MB`, SHA-256), `FileStorageService` (UUID key `<orgId>/<uuid>.<ext>`, chống Path Traversal 2 lớp) & `MaxUploadSizeExceededException` (`413 FILE_TOO_LARGE`) + 12 unit tests (`FileValidationServiceTest`, `FileStorageServiceTest`).
-2. `21. KAN-24` `[BE]` **(Tiếp theo):** CRUD Wiki với Optimistic Locking (`lock_version`), 3 mức bảo mật & cờ `ai_indexable`.
-3. `22. KAN-25` `[BE]`: `DocumentVersionService` (`CURRENT / SUPERSEDED`), Rollback, Archive & Soft Delete xóa chunks.
+2. ~~`21. KAN-24` `[BE]`~~ **[DONE trên `feat/KAN-22-wiki-idp`]:** CRUD Wiki (`DocumentController` `/api/v1/documents/**`, `DocumentService`, `DocumentAccessService`, `DocumentEntity` `@Version lock_version`, `DocumentVersionEntity`, `DocumentAclEntity`): phân quyền 3 mức (`PUBLIC_ORG / DEPARTMENT / RESTRICTED` + `document_acl`), chống ghi đè `409 DOC_LOCK_CONFLICT`, kiểm tra hạn mức gói, tích hợp Pre-LLM `PiiScannerService` & `AuditEventService` + `DocumentCrudIntegrationTest`.
+3. `22. KAN-25` `[BE]` **(Tiếp theo):** `DocumentVersionService` (`CURRENT / SUPERSEDED`), Rollback, Archive & Soft Delete xóa chunks.
