@@ -60,7 +60,7 @@
 **Đầu ra kiểm chứng đầu-cuối:** Tạo/sửa trang Wiki trực tiếp trên web (`DOMPurify`, chống ghi đè `lock_version`), tải file thông minh (Magic Bytes, quét PII cục bộ, phát hiện tài liệu cũ kèm link + 2 lựa chọn), nâng phiên bản `v1.0 (SUPERSEDED) → v2.0 (CURRENT)` không xóa bản cũ, tách `TX1/TX2` + `Retry Index`.
 - [x] `20. KAN-23` `[BE]` `FileStorageService` (UUID key, chống Path Traversal) & kiểm tra Magic Bytes `<= 10MB`
 - [x] `21. KAN-24` `[BE]` CRUD Wiki với Optimistic Locking (`lock_version`), 3 mức bảo mật & cờ `ai_indexable`
-- [ ] `22. KAN-25` `[BE]` `DocumentVersionService` (`CURRENT / SUPERSEDED`), Rollback, Archive & Soft Delete xóa chunks
+- [x] `22. KAN-25` `[BE]` `DocumentVersionService` (`CURRENT / SUPERSEDED`), Rollback, Archive & Soft Delete xóa chunks
 - [ ] `23. KAN-26` `[BE]` API tải file gốc có kiểm tra quyền & API gắn cờ báo lỗi tài liệu (`flag`)
 - [ ] `24. KAN-27` `[QA]` Test TDD vòng đời tài liệu, `lock_version` & phiên bản `CURRENT/SUPERSEDED` (`AT-13`)
 - [ ] `25. KAN-28` `[BE]` `TextExtractorService` (Tika/PDFBox) & `ChunkingService` (overlap + page/section)
