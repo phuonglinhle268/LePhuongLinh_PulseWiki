@@ -15,6 +15,9 @@ import { LoginPage } from "./pages/auth/LoginPage";
 import { RegisterWorkspacePage } from "./pages/auth/RegisterWorkspacePage";
 import { WorkspaceHomePage } from "./pages/dashboard/WorkspaceHomePage";
 import { CompanyAdminPage } from "./pages/admin/CompanyAdminPage";
+import { DocumentsListPage } from "./pages/documents/DocumentsListPage";
+import { DocumentDetailPage } from "./pages/documents/DocumentDetailPage";
+import { SmartUploadPage } from "./pages/documents/SmartUploadPage";
 import type { Role } from "./types/auth.types";
 
 /** Bảo vệ các tuyến đường yêu cầu đã đăng nhập và (tùy chọn) đúng vai trò RBAC. */
@@ -92,6 +95,30 @@ export function App() {
             element={
               <ProtectedRoute>
                 <WorkspaceHomePage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/documents"
+            element={
+              <ProtectedRoute>
+                <DocumentsListPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/documents/:id"
+            element={
+              <ProtectedRoute>
+                <DocumentDetailPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/idp/upload"
+            element={
+              <ProtectedRoute allowedRoles={["COMPANY_ADMIN", "DOC_OWNER", "EDITOR"]}>
+                <SmartUploadPage />
               </ProtectedRoute>
             }
           />

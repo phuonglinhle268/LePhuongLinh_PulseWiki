@@ -112,7 +112,10 @@ export function AppShell({ children }: AppShellProps) {
   }
 
   const canAccessAdmin = user.role === "COMPANY_ADMIN" || user.role === "DOC_OWNER";
+  const canUploadSmartIdp = user.role !== "VIEWER";
   const isHomeActive = location.pathname === "/";
+  const isDocumentsActive = location.pathname.startsWith("/documents");
+  const isIdpActive = location.pathname.startsWith("/idp");
   const isAdminActive = location.pathname.startsWith("/admin");
 
   function handleLogout(notice?: string) {
@@ -165,32 +168,33 @@ export function AppShell({ children }: AppShellProps) {
           <span>Tổng quan Workspace</span>
         </Link>
 
-        {/* Các phân hệ tiếp theo */}
-        <div
-          title="Tính năng đang được hoàn thiện và sẽ sớm ra mắt"
-          className="flex items-center justify-between px-3 py-2 rounded-xl text-ink-muted/65 cursor-default select-none"
+        <Link
+          to="/documents"
+          onClick={() => setMobileMenuOpen(false)}
+          className={`flex items-center gap-2.5 px-3 py-2 rounded-xl transition-all duration-150 ${
+            isDocumentsActive
+              ? "bg-brand-soft text-brand font-semibold shadow-sm shadow-brand/5"
+              : "text-ink-muted hover:bg-canvas hover:text-ink"
+          }`}
         >
-          <span className="flex items-center gap-2.5">
-            <BookOpen className="w-4 h-4 shrink-0" />
-            <span>Kho Wiki nội bộ</span>
-          </span>
-          <span className="text-[10px] px-1.5 py-0.5 rounded-md bg-surface-container text-ink-muted">
-            Sắp ra mắt
-          </span>
-        </div>
+          <BookOpen className="w-4 h-4 shrink-0" />
+          <span>Kho Wiki nội bộ</span>
+        </Link>
 
-        <div
-          title="Tính năng đang được hoàn thiện và sẽ sớm ra mắt"
-          className="flex items-center justify-between px-3 py-2 rounded-xl text-ink-muted/65 cursor-default select-none"
-        >
-          <span className="flex items-center gap-2.5">
+        {canUploadSmartIdp && (
+          <Link
+            to="/idp/upload"
+            onClick={() => setMobileMenuOpen(false)}
+            className={`flex items-center gap-2.5 px-3 py-2 rounded-xl transition-all duration-150 ${
+              isIdpActive
+                ? "bg-brand-soft text-brand font-semibold shadow-sm shadow-brand/5"
+                : "text-ink-muted hover:bg-canvas hover:text-ink"
+            }`}
+          >
             <Upload className="w-4 h-4 shrink-0" />
             <span>Tải lên tài liệu thông minh</span>
-          </span>
-          <span className="text-[10px] px-1.5 py-0.5 rounded-md bg-surface-container text-ink-muted">
-            Sắp ra mắt
-          </span>
-        </div>
+          </Link>
+        )}
 
         <div
           title="Tính năng đang được hoàn thiện và sẽ sớm ra mắt"
