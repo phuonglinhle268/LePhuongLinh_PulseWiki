@@ -1,6 +1,6 @@
 # Trạng thái Hiện tại & Bàn giao Phiên (Current State / Handoff)
 
-> **Cập nhật lần cuối:** `2026-12-17` · **Nhánh hiện tại:** `feat/KAN-22-wiki-idp` · **CI/CD (`main`):** Xanh 100% (Nhóm 2 `KAN-14` đã merge vào `main`)
+> **Cập nhật lần cuối:** `2026-12-19` · **Nhánh hiện tại:** `main` (`abae433`) · **CI/CD (`main`):** Xanh 100% (Nhóm 2 `KAN-14` & Nhóm 3 `KAN-22` đã merge vào `main`)
 > *File duy nhất cần đọc kèm [AGENTS.md](../AGENTS.md) khi bắt đầu phiên mới hoặc chuyển giao sang Agent khác.*
 
 ---
@@ -15,8 +15,8 @@
 |---|---|---|---|
 | **Nhóm 1: Hạ tầng, Context & Database** | `KAN-4` (`01. KAN-5` → `09. KAN-13`) | **DONE** | Backend Gradle + Flyway `V1..V3` + Testcontainers `pgvector`, Frontend Vite/Tailwind, Eval Harness, CI/CD xanh 4/4 |
 | **Nhóm 2: Auth, Tổ chức, PII, Audit & FE Login/Admin** | `KAN-14` (`10. KAN-15` → `19. KAN-56`) | **DONE (`main`)** | Đăng ký/đăng nhập JWT trên web, quản trị Phòng ban/User/PII/Audit Log + test `AT-01/03/04/10` |
-| **Nhóm 3: Lõi Wiki, Phiên bản, Smart Upload IDP & FE Workspace** | `KAN-22` (`20. KAN-23` → `31. KAN-53`) | **IN PROGRESS (`feat/KAN-22-wiki-idp`)** | Đọc/soạn Wiki, upload IDP phát hiện tài liệu cũ + 2 lựa chọn, `v1.0/v2.0` trên web + test `AT-03/07/13` |
-| **Nhóm 4: Hybrid RAG, Tóm tắt/So sánh & FE Hỏi đáp AI** | `KAN-33` (`32. KAN-34` → `39. KAN-52`) | Pending | **Core Product Demo:** Hỏi đáp AI Split-View có citation `[1]..[n]`, tóm tắt & diff 2 phiên bản + Security RAG Harness |
+| **Nhóm 3: Lõi Wiki, Phiên bản, Smart Upload IDP & FE Workspace** | `KAN-22` (`20. KAN-23` → `31. KAN-53`) | **DONE (`main`)** | Đọc/soạn Wiki, upload IDP phát hiện tài liệu cũ + 2 lựa chọn, `v1.0/v2.0` trên web + test `AT-03/07/13` |
+| **Nhóm 4: Hybrid RAG, Tóm tắt/So sánh & FE Hỏi đáp AI** | `KAN-33` (`32. KAN-34` → `39. KAN-52`) | **Next** | **Core Product Demo:** Hỏi đáp AI Split-View có citation `[1]..[n]`, tóm tắt & diff 2 phiên bản + Security RAG Harness |
 | **Nhóm 5: Auto-Triage, Change Proposal, Quota Mock & FE Dashboard** | `KAN-48` (`40. KAN-41` → `48. KAN-55`) | Pending | Scorecard 5 tiêu chí, duyệt Diff Proposal / `STALE`, Health Dashboard & Quota gói mock + test `AT-06/11/14` |
 | **Nhóm 6: AI Eval Harness, Review, Fixbug & Deployment** | `KAN-57` (`49. KAN-58` → `53. KAN-62`) | Pending | Eval dataset thật, E2E `AT-01..14`, Refactor & Live Demo |
 
@@ -31,8 +31,10 @@
     - `V2__indexes_and_fts.sql`: `HNSW`, `GIN ('simple')`, `idx_docs_rag_filter`, `idx_versions_hash`.
     - `V3__seed_plans_and_demo_orgs.sql`: 3 gói (`FREE 10GB`, `PRO 500GB`, `BUSINESS 2TB`), 2 org tách biệt (`alpha-tech`, `beta-corp`), 5 user demo (mật khẩu dev `PulseWiki@2026`), bộ tài liệu mẫu gồm `v1.0 SUPERSEDED` + `v2.0 CURRENT` và 1 tài liệu `RESTRICTED` (`ai_indexable = false`).
     - `V4__fix_demo_user_passwords.sql`: sửa hash BCrypt(10) của 5 user demo từ `V3` khớp thật với `PulseWiki@2026` bằng `pgcrypto`.
-  - Test hiện có (90/90 PASS trên Testcontainers `1.21.4` & JDK 21/24/26): `JwtServiceTest` (7), `JwtAuthFilterTest` (7), `AuthServiceTest` (11), `WorkspaceRegistrationServiceTest` (5), `OrgAdminServicesTest` (8), `PiiScannerServiceTest` (8), `AuditServiceTest` (3), `AuthIntegrationTest` (7), `RegisterWorkspaceIntegrationTest` (5), `OrgAdminIntegrationTest` (4), `At01MultiTenantIdorIntegrationTest` (4), `At04TokenRevocationAndOffboardingIntegrationTest` (5), `PiiScannerControllerIntegrationTest` (2), `AuditLogIntegrationTest` (3), `At03PreLlmPiiDefenseIntegrationTest` (4), `At10ImmutableAuditTrailIntegrationTest` (2), `HealthControllerTest` (1), `FlywayMigrationContractTest` (3), `MigrationIntegrationTest` (1).
-- **Frontend (`frontend/`):** ReactJS 18 + Vite 6 + TypeScript + Tailwind CSS (Fresh Warm Editorial). Đã hoàn thiện cấu trúc phân tầng (`api/`, `types/`, `hooks/`, `utils/`, `layouts/`, `components/common/`, `pages/{auth,dashboard,admin}/`) cho `KAN-49`, `KAN-50`, `KAN-56`: `api/client.ts` (JWT Bearer + auto-refresh single-flight + tự đăng xuất khi `AUTH_TOKEN_REVOKED`), `AppShell` (`Ctrl+K` tìm nhanh, thông báo, Sidebar cây phòng ban cố định), trang Đăng nhập / Đăng ký Workspace / Đổi mật khẩu, và Trang Quản trị Công ty 5 Tab (Phòng ban, Thành viên & Offboarding, Chính sách PII + Sandbox quét thử, Nhật ký Kiểm toán bất biến, Gói cước Freemium mock). `npm run build` (`tsc -b && vite build`) PASS.
+  - Test hiện có (đều PASS trên Testcontainers `1.21.4` & JDK 21/24/26):
+    - **Nhóm 1 & 2:** `JwtServiceTest` (7), `JwtAuthFilterTest` (7), `AuthServiceTest` (11), `WorkspaceRegistrationServiceTest` (5), `OrgAdminServicesTest` (8), `PiiScannerServiceTest` (8), `AuditServiceTest` (3), `AuthIntegrationTest` (7), `RegisterWorkspaceIntegrationTest` (5), `OrgAdminIntegrationTest` (4), `At01MultiTenantIdorIntegrationTest` (4), `At04TokenRevocationAndOffboardingIntegrationTest` (5), `PiiScannerControllerIntegrationTest` (2), `AuditLogIntegrationTest` (3), `At03PreLlmPiiDefenseIntegrationTest` (4), `At10ImmutableAuditTrailIntegrationTest` (2), `HealthControllerTest` (1), `FlywayMigrationContractTest` (3), `MigrationIntegrationTest` (1).
+    - **Nhóm 3:** `FileValidationServiceTest` (9), `FileStorageServiceTest` (3), `DocumentCrudIntegrationTest`, `DocumentLifecycleIntegrationTest`, `DocumentFileAndFlagIntegrationTest`, `At13DocumentLifecycleAndVersioningIntegrationTest`, `TextExtractorServiceTest` (6), `ChunkingServiceTest` (3), `GeminiClientTest` (5), `IdpAnalyzeIntegrationTest` (3), `IdpCommitServiceTest` (4), `IdpCommitIntegrationTest` (3), `At07IdpSecurityAndResilienceIntegrationTest` (3).
+- **Frontend (`frontend/`):** ReactJS 18 + Vite 6 + TypeScript + Tailwind CSS (Fresh Warm Editorial). Đã hoàn thiện cấu trúc phân tầng (`api/`, `types/`, `hooks/`, `utils/`, `layouts/`, `components/common/`, `pages/{auth,dashboard,admin,documents}/`) cho Nhóm 2 (`KAN-49/50/56`) & Nhóm 3 (`KAN-51/53`): `api/client.ts` (JWT Bearer + auto-refresh single-flight + FormData + Blob download), `AppShell`, Đăng nhập / Đăng ký Workspace / Đổi mật khẩu, Trang Quản trị Công ty 5 Tab, Kho Wiki (`/documents`), Đọc/Soạn Split-View `DOMPurify` + Lịch sử phiên bản + Diff (`/documents/:id`), và Smart Upload IDP 2 cột (`/idp/upload`). `npm run build` (`tsc -b && vite build`) PASS.
 - **Eval (`eval/`):** `rag_eval_dataset.json` + `run_eval_harness.py` (`--dry-run` PASS).
 - **CI/CD (`.github/workflows/`):**
   - `CI — Build & Test Harness` (`ci.yml`): Backend + Frontend + Eval **PASS** (0 warning, `actions/checkout@v7`, `setup-java@v6`, `setup-node@v7`, `setup-python@v7`).
@@ -69,4 +71,5 @@ Triển khai **Nhóm 3 (`KAN-22`: `20. KAN-23` → `31. KAN-53`)** trên nhánh 
 ---
 
 ### Sẵn sàng chuyển sang Nhóm 4 (`KAN-33`: Hybrid RAG, Tóm tắt/So sánh & FE Hỏi đáp AI)
-- Nhóm 3 (`KAN-22`) đã hoàn tất toàn bộ `20. KAN-23` → `31. KAN-53` trên nhánh `feat/KAN-22-wiki-idp` (còn `KAN-32`, `KAN-51`, `KAN-53` đang ở local chờ test trước khi đẩy Git).
+- Nhóm 3 (`KAN-22`) đã hoàn tất 100% (`20. KAN-23` → `31. KAN-53`) và merge sạch vào `main` (`abae433`), CI & CD đều xanh.
+- Việc kế tiếp: Tạo nhánh `feat/KAN-33-hybrid-rag` từ `main` để triển khai `32. KAN-34` (`HybridSearchRepository` FTS + `pgvector` pre-filtering).
