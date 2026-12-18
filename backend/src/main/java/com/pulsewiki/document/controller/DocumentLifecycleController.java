@@ -7,6 +7,8 @@ import com.pulsewiki.document.dto.request.VerifyDocumentRequest;
 import com.pulsewiki.document.dto.response.DocumentDetailResponse;
 import com.pulsewiki.document.dto.response.DocumentVersionResponse;
 import com.pulsewiki.document.service.DocumentVersionService;
+import com.pulsewiki.idp.dto.response.RetryIndexResponse;
+import com.pulsewiki.idp.service.IdpCommitService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -31,9 +33,14 @@ import java.util.UUID;
 public class DocumentLifecycleController {
 
     private final DocumentVersionService versionService;
+    private final IdpCommitService idpCommitService;
 
-    public DocumentLifecycleController(DocumentVersionService versionService) {
+    public DocumentLifecycleController(
+            DocumentVersionService versionService,
+            IdpCommitService idpCommitService
+    ) {
         this.versionService = versionService;
+        this.idpCommitService = idpCommitService;
     }
 
     /** Lấy danh sách toàn bộ phiên bản của tài liệu (bao gồm cả SUPERSEDED). */
@@ -92,6 +99,15 @@ public class DocumentLifecycleController {
             @PathVariable UUID id
     ) {
         return ResponseEntity.ok(versionService.restoreDocument(principal, id));
+    }
+
+    /** Chạy lại pipeline lập chỉ mục Vector AI cho tài liệu khi bị lỗi/PENDING (KAN-31). */
+    @PostMapping("/retry-index")
+    public ResponseEntity<RetryIndexResponse> retryIndex(
+            @AuthenticationPrincipal UserPrincipal principal,
+            @PathVariable UUID id
+    ) {
+        return ResponseEntity.ok(idpCommitService.retryIndex(principal, id));
     }
 
     /** Xóa mềm tài liệu và xóa sạch {@code document_chunks}. */
