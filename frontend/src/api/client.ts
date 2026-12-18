@@ -207,11 +207,12 @@ export async function apiRequest<T>(path: string, options: ApiRequestOptions = {
     _isRetryAfterRefresh = false,
   } = options;
 
+  const isFormData = typeof FormData !== "undefined" && body instanceof FormData;
   const headers: Record<string, string> = {
     Accept: "application/json",
   };
 
-  if (body !== undefined) {
+  if (body !== undefined && !isFormData) {
     headers["Content-Type"] = "application/json; charset=UTF-8";
   }
 
@@ -227,7 +228,7 @@ export async function apiRequest<T>(path: string, options: ApiRequestOptions = {
     response = await fetch(`${API_BASE}${path}`, {
       method,
       headers,
-      body: body !== undefined ? JSON.stringify(body) : undefined,
+      body: body === undefined ? undefined : isFormData ? body : JSON.stringify(body),
     });
   } catch {
     throw new ApiError({
@@ -287,4 +288,58 @@ export async function apiRequest<T>(path: string, options: ApiRequestOptions = {
 /** Kiểm tra nhanh trạng thái hoạt động của máy chủ hệ thống. */
 export function fetchHealth(): Promise<HealthStatus> {
   return apiRequest<HealthStatus>("/health", { requiresAuth: false });
+}
+
+/**
+ * Tải xuống tệp nhị phân có gắn xác thực Bearer token và tự động làm mới token khi hết hạn.
+ */
+export async function apiDownloadBlob(
+  path: string,
+  fallbackFilename: string,
+  _isRetryAfterRefresh = false
+): Promise<void> {
+  const headers: Record<string, string> = {};
+  const token = getAccessToken();
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
+  }
+
+  let response: Response;
+  try {
+    response = await fetch(`${API_BASE}${path}`, { method: "GET", headers });
+  } catch {
+    throw new ApiError({
+      timestamp: new Date().toISOString(),
+      status: 0,
+      error: "NETWORK_ERROR",
+      message: "Không thể kết nối tới máy chủ để tải tệp.",
+    });
+  }
+
+  if (!response.ok) {
+    const apiError = await parseErrorResponse(response);
+    if (!_isRetryAfterRefresh && response.status === 401 && apiError.error === "AUTH_TOKEN_EXPIRED") {
+      const newAccessToken = await performTokenRefresh();
+      if (newAccessToken) {
+        return apiDownloadBlob(path, fallbackFilename, true);
+      }
+      clearAuthTokens();
+      sessionRevokedListener?.("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.");
+    }
+    throw apiError;
+  }
+
+  const blob = await response.blob();
+  const disposition = response.headers.get("Content-Disposition") ?? "";
+  const match = /filename\*?=(?:UTF-8'')?["']?([^"';\n]+)["']?/i.exec(disposition);
+  const filename = match?.[1] ? decodeURIComponent(match[1]) : fallbackFilename;
+
+  const objectUrl = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = objectUrl;
+  anchor.download = filename;
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+  URL.revokeObjectURL(objectUrl);
 }
