@@ -24,7 +24,7 @@ public record AiProperties(
     /** Trả về tên model Chat/OCR mặc định nếu chưa cấu hình. */
     public String resolvedChatModel() {
         return (geminiChatModel == null || geminiChatModel.isBlank())
-                ? "gemini-2.5-flash"
+                ? "gemini-3.5-flash-lite"
                 : geminiChatModel.trim();
     }
 
