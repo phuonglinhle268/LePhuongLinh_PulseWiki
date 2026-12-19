@@ -1,6 +1,6 @@
 # Trạng thái Hiện tại & Bàn giao Phiên (Current State / Handoff)
 
-> **Cập nhật lần cuối:** `2026-12-19` · **Nhánh hiện tại:** `main` (`abae433`) · **CI/CD (`main`):** Xanh 100% (Nhóm 2 `KAN-14` & Nhóm 3 `KAN-22` đã merge vào `main`)
+> **Cập nhật lần cuối:** `2026-12-19` · **Nhánh hiện tại:** `feat/KAN-33-hybrid-rag` · **CI/CD (`main`):** Xanh 100% (`004cd24`)
 > *File duy nhất cần đọc kèm [AGENTS.md](../AGENTS.md) khi bắt đầu phiên mới hoặc chuyển giao sang Agent khác.*
 
 ---
@@ -16,7 +16,7 @@
 | **Nhóm 1: Hạ tầng, Context & Database** | `KAN-4` (`01. KAN-5` → `09. KAN-13`) | **DONE** | Backend Gradle + Flyway `V1..V3` + Testcontainers `pgvector`, Frontend Vite/Tailwind, Eval Harness, CI/CD xanh 4/4 |
 | **Nhóm 2: Auth, Tổ chức, PII, Audit & FE Login/Admin** | `KAN-14` (`10. KAN-15` → `19. KAN-56`) | **DONE (`main`)** | Đăng ký/đăng nhập JWT trên web, quản trị Phòng ban/User/PII/Audit Log + test `AT-01/03/04/10` |
 | **Nhóm 3: Lõi Wiki, Phiên bản, Smart Upload IDP & FE Workspace** | `KAN-22` (`20. KAN-23` → `31. KAN-53`) | **DONE (`main`)** | Đọc/soạn Wiki, upload IDP phát hiện tài liệu cũ + 2 lựa chọn, `v1.0/v2.0` trên web + test `AT-03/07/13` |
-| **Nhóm 4: Hybrid RAG, Tóm tắt/So sánh & FE Hỏi đáp AI** | `KAN-33` (`32. KAN-34` → `39. KAN-52`) | **Next** | **Core Product Demo:** Hỏi đáp AI Split-View có citation `[1]..[n]`, tóm tắt & diff 2 phiên bản + Security RAG Harness |
+| **Nhóm 4: Hybrid RAG, Tóm tắt/So sánh & FE Hỏi đáp AI** | `KAN-33` (`32. KAN-34` → `39. KAN-52`) | **In Progress** | **Core Product Demo:** Hỏi đáp AI Split-View có citation `[1]..[n]`, tóm tắt & diff 2 phiên bản + Security RAG Harness |
 | **Nhóm 5: Auto-Triage, Change Proposal, Quota Mock & FE Dashboard** | `KAN-48` (`40. KAN-41` → `48. KAN-55`) | Pending | Scorecard 5 tiêu chí, duyệt Diff Proposal / `STALE`, Health Dashboard & Quota gói mock + test `AT-06/11/14` |
 | **Nhóm 6: AI Eval Harness, Review, Fixbug & Deployment** | `KAN-57` (`49. KAN-58` → `53. KAN-62`) | Pending | Eval dataset thật, E2E `AT-01..14`, Refactor & Live Demo |
 
@@ -71,5 +71,6 @@ Triển khai **Nhóm 3 (`KAN-22`: `20. KAN-23` → `31. KAN-53`)** trên nhánh 
 ---
 
 ### Sẵn sàng chuyển sang Nhóm 4 (`KAN-33`: Hybrid RAG, Tóm tắt/So sánh & FE Hỏi đáp AI)
-- Nhóm 3 (`KAN-22`) đã hoàn tất 100% (`20. KAN-23` → `31. KAN-53`) và merge sạch vào `main` (`abae433`), CI & CD đều xanh.
-- Việc kế tiếp: Tạo nhánh `feat/KAN-33-hybrid-rag` từ `main` để triển khai `32. KAN-34` (`HybridSearchRepository` FTS + `pgvector` pre-filtering).
+Triển khai **Nhóm 4 (`KAN-33`: `32. KAN-34` → `39. KAN-52`)** trên nhánh `feat/KAN-33-hybrid-rag`:
+1. ~~`32. KAN-34` `[BE]`~~ **[DONE trên `feat/KAN-33-hybrid-rag`]:** `HybridSearchRepository`, `RagPermissionContext`, `HybridSearchFilter`, `HybridSearchCandidate` (FTS `tsvector ('simple')` + `pgvector <=>` dùng chung mệnh đề SQL `WHERE` lọc `org_id`, quyền đọc `PUBLIC_ORG / DEPARTMENT / RESTRICTED + document_acl`, phiên bản `CURRENT`, `ai_indexable`, `index_status = 'INDEXED'`, `deleted_at IS NULL` & ngày hiệu lực) + `HybridSearchRepositoryTest` (4) & `HybridSearchRepositoryIntegrationTest` (4).
+2. **Việc kế tiếp:** `33. KAN-35` `[AI]` — Thuật toán gộp RRF (`k = 60`), tích hợp Cohere `RerankClient` & ngưỡng tin cậy `0.45`.
