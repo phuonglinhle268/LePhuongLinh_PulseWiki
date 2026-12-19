@@ -34,4 +34,11 @@ public record AiProperties(
                 ? "text-embedding-004"
                 : geminiEmbeddingModel.trim();
     }
+
+    /** Trả về tên model Cohere Rerank mặc định nếu chưa cấu hình. */
+    public String resolvedCohereRerankModel() {
+        return (cohereRerankModel == null || cohereRerankModel.isBlank())
+                ? "rerank-multilingual-v3.0"
+                : cohereRerankModel.trim();
+    }
 }
