@@ -68,6 +68,8 @@ class RagServiceTest {
     @Mock
     private OrgQuotaService orgQuotaService;
     @Mock
+    private KnowledgeGapService knowledgeGapService;
+    @Mock
     private JdbcTemplate jdbcTemplate;
 
     private RagService ragService;
@@ -83,6 +85,7 @@ class RagServiceTest {
                 piiScannerService,
                 auditEventService,
                 orgQuotaService,
+                knowledgeGapService,
                 jdbcTemplate
         );
         userPrincipal = new UserPrincipal(
@@ -155,10 +158,15 @@ class RagServiceTest {
         when(rrfFusionService.fuse(anyList(), anyList(), eq(60), eq(15))).thenReturn(List.of(rrf1));
         when(rerankClient.rerank(anyString(), anyList(), eq(0.45d), eq(5))).thenReturn(List.of());
 
+        UUID expectedGapId = UUID.randomUUID();
+        when(knowledgeGapService.recordOrMergeGap(any(), any(), eq("Chính sách gửi xe máy?"), any()))
+                .thenReturn(expectedGapId);
+
         RagAskResponse response = ragService.ask(userPrincipal, new RagAskRequest("Chính sách gửi xe máy?", null, null));
 
         assertThat(response.hasSufficientEvidence()).isFalse();
         assertThat(response.fallbackMode()).isNull();
+        assertThat(response.knowledgeGapId()).isEqualTo(expectedGapId);
         assertThat(response.citations()).isEmpty();
         verify(geminiClient, never()).generateRagAnswer(anyString(), anyString());
     }

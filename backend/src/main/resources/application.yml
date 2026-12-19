@@ -9,6 +9,8 @@ server:
 spring:
   application:
     name: pulsewiki-backend
+  config:
+    import: optional:file:.env[.properties],optional:file:../.env[.properties]
   datasource:
     url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/pulsewiki}
     username: ${SPRING_DATASOURCE_USERNAME:pulsewiki}
@@ -33,7 +35,7 @@ pulsewiki:
   ai:
     gemini-api-key: ${GEMINI_API_KEY:}
     gemini-chat-model: ${GEMINI_CHAT_MODEL:gemini-2.5-flash}
-    gemini-embedding-model: ${GEMINI_EMBEDDING_MODEL:text-embedding-004}
+    gemini-embedding-model: ${GEMINI_EMBEDDING_MODEL:gemini-embedding-001}
     cohere-api-key: ${COHERE_API_KEY:}
     cohere-rerank-model: ${COHERE_RERANK_MODEL:rerank-multilingual-v3.0}
   storage:
