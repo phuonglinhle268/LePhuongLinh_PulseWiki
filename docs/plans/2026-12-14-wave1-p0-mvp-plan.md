@@ -79,7 +79,7 @@
 - [x] `33. KAN-35` `[AI]` Thuật toán gộp RRF (`k=60`), tích hợp Cohere `RerankClient` & ngưỡng tin cậy `0.45`
 - [x] `34. KAN-36` `[AI]` `RagService` (`<document_context>` chống Prompt Injection, trích dẫn, Output Guardrail & Fallback FTS)
 - [x] `35. KAN-37` `[BE]` `KnowledgeGapService` gom nhóm câu hỏi tương tự bằng `pgvector` (`>= 0.85`)
-- [ ] `36. KAN-38` `[QA]` Security RAG Test Harness (`AT-01`, `AT-02`, `AT-05`, `AT-07`, `AT-08`, `AT-09`)
+- [x] `36. KAN-38` `[QA]` Security RAG Test Harness (`AT-01`, `AT-02`, `AT-05`, `AT-07`, `AT-08`, `AT-09`)
 - [ ] `37. KAN-39` `[AI]` API tóm tắt tài liệu `summarize` (cache `ai_summary`, khóa khi `ai_indexable=false`)
 - [ ] `38. KAN-40` `[BE]` API `compare` so sánh 2 phiên bản (Line-level Diff cục bộ + Semantic Diff AI)
 - [ ] `39. KAN-52` `[FE]` Dựng trang Hỏi đáp AI Split-View (Chat trích dẫn + Citation Viewer highlight đoạn gốc)
