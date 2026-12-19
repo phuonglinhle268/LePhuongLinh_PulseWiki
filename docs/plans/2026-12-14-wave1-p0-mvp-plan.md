@@ -56,7 +56,7 @@
 
 ---
 
-### Nhóm 3 (`KAN-22`): Lõi Wiki, Phiên bản, Smart Upload IDP & FE Workspace (`M2, M3`) — **[IN PROGRESS]** (`20.` → `31.`)
+### Nhóm 3 (`KAN-22`): Lõi Wiki, Phiên bản, Smart Upload IDP & FE Workspace (`M2, M3`) — **[DONE]** (`20.` → `31.`)
 **Đầu ra kiểm chứng đầu-cuối:** Tạo/sửa trang Wiki trực tiếp trên web (`DOMPurify`, chống ghi đè `lock_version`), tải file thông minh (Magic Bytes, quét PII cục bộ, phát hiện tài liệu cũ kèm link + 2 lựa chọn), nâng phiên bản `v1.0 (SUPERSEDED) → v2.0 (CURRENT)` không xóa bản cũ, tách `TX1/TX2` + `Retry Index`.
 - [x] `20. KAN-23` `[BE]` `FileStorageService` (UUID key, chống Path Traversal) & kiểm tra Magic Bytes `<= 10MB`
 - [x] `21. KAN-24` `[BE]` CRUD Wiki với Optimistic Locking (`lock_version`), 3 mức bảo mật & cờ `ai_indexable`
@@ -73,9 +73,9 @@
 
 ---
 
-### Nhóm 4 (`KAN-33`): Hybrid RAG, Tóm tắt/So sánh & FE Hỏi đáp AI (`M4, M5`) (`32.` → `39.`)
+### Nhóm 4 (`KAN-33`): Hybrid RAG, Tóm tắt/So sánh & FE Hỏi đáp AI (`M4, M5`) — **[IN PROGRESS]** (`32.` → `39.`)
 **Đầu ra kiểm chứng đầu-cuối (Core Product Demo):** Hỏi đáp AI tiếng Việt ngay trên Split-View có trích dẫn `[1]..[n]` highlight đoạn gốc, lọc quyền cứng trong SQL `WHERE` (0% rò rỉ), fallback Keyword FTS khi AI lỗi, gom nhóm `Knowledge Gap`, tóm tắt có cache và so sánh 2 phiên bản `v1.0` vs `v2.0`.
-- [ ] `32. KAN-34` `[BE]` `HybridSearchRepository` (FTS + `pgvector` dùng chung SQL `WHERE` lọc quyền & `CURRENT`)
+- [x] `32. KAN-34` `[BE]` `HybridSearchRepository` (FTS + `pgvector` dùng chung SQL `WHERE` lọc quyền & `CURRENT`)
 - [ ] `33. KAN-35` `[AI]` Thuật toán gộp RRF (`k=60`), tích hợp Cohere `RerankClient` & ngưỡng tin cậy `0.45`
 - [ ] `34. KAN-36` `[AI]` `RagService` (`<document_context>` chống Prompt Injection, trích dẫn, Output Guardrail & Fallback FTS)
 - [ ] `35. KAN-37` `[BE]` `KnowledgeGapService` gom nhóm câu hỏi tương tự bằng `pgvector` (`>= 0.85`)
