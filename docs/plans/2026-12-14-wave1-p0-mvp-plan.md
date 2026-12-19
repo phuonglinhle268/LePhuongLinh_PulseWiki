@@ -76,7 +76,7 @@
 ### Nhóm 4 (`KAN-33`): Hybrid RAG, Tóm tắt/So sánh & FE Hỏi đáp AI (`M4, M5`) — **[IN PROGRESS]** (`32.` → `39.`)
 **Đầu ra kiểm chứng đầu-cuối (Core Product Demo):** Hỏi đáp AI tiếng Việt ngay trên Split-View có trích dẫn `[1]..[n]` highlight đoạn gốc, lọc quyền cứng trong SQL `WHERE` (0% rò rỉ), fallback Keyword FTS khi AI lỗi, gom nhóm `Knowledge Gap`, tóm tắt có cache và so sánh 2 phiên bản `v1.0` vs `v2.0`.
 - [x] `32. KAN-34` `[BE]` `HybridSearchRepository` (FTS + `pgvector` dùng chung SQL `WHERE` lọc quyền & `CURRENT`)
-- [ ] `33. KAN-35` `[AI]` Thuật toán gộp RRF (`k=60`), tích hợp Cohere `RerankClient` & ngưỡng tin cậy `0.45`
+- [x] `33. KAN-35` `[AI]` Thuật toán gộp RRF (`k=60`), tích hợp Cohere `RerankClient` & ngưỡng tin cậy `0.45`
 - [ ] `34. KAN-36` `[AI]` `RagService` (`<document_context>` chống Prompt Injection, trích dẫn, Output Guardrail & Fallback FTS)
 - [ ] `35. KAN-37` `[BE]` `KnowledgeGapService` gom nhóm câu hỏi tương tự bằng `pgvector` (`>= 0.85`)
 - [ ] `36. KAN-38` `[QA]` Security RAG Test Harness (`AT-01`, `AT-02`, `AT-05`, `AT-07`, `AT-08`, `AT-09`)
