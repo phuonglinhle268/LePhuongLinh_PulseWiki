@@ -54,6 +54,7 @@ public class RagService {
     private final PiiScannerService piiScannerService;
     private final AuditEventService auditEventService;
     private final OrgQuotaService orgQuotaService;
+    private final KnowledgeGapService knowledgeGapService;
     private final JdbcTemplate jdbcTemplate;
 
     public RagService(
@@ -64,6 +65,7 @@ public class RagService {
             PiiScannerService piiScannerService,
             AuditEventService auditEventService,
             OrgQuotaService orgQuotaService,
+            KnowledgeGapService knowledgeGapService,
             JdbcTemplate jdbcTemplate
     ) {
         this.hybridSearchRepository = hybridSearchRepository;
@@ -73,6 +75,7 @@ public class RagService {
         this.piiScannerService = piiScannerService;
         this.auditEventService = auditEventService;
         this.orgQuotaService = orgQuotaService;
+        this.knowledgeGapService = knowledgeGapService;
         this.jdbcTemplate = jdbcTemplate;
     }
 
@@ -100,9 +103,10 @@ public class RagService {
         }
 
         // 3. Vector search + RRF + Rerank (suy giảm êm về FTS nếu AI Embedding / Rerank lỗi)
+        float[] queryEmbedding;
         List<RerankedCandidate> reranked;
         try {
-            float[] queryEmbedding = geminiClient.embedQuery(question);
+            queryEmbedding = geminiClient.embedQuery(question);
             List<HybridSearchCandidate> vectorCandidates = hybridSearchRepository.searchVector(
                     context,
                     queryEmbedding,
@@ -133,14 +137,15 @@ public class RagService {
             return buildFtsFallbackResponse(context, ftsCandidates, "AI_RETRIEVAL_ERROR");
         }
 
-        // 4. Không có đoạn trích nào đạt ngưỡng tin cậy 0.45 → trả lời trung thực, không bịa
+        // 4. Không có đoạn trích nào đạt ngưỡng tin cậy 0.45 → ghi nhận/gom nhóm Knowledge Gap, không bịa
         if (reranked.isEmpty()) {
+            UUID gapId = knowledgeGapService.recordOrMergeGap(context, request.departmentId(), question, queryEmbedding);
             recordAiAudit(context, 0, null, List.of());
             return new RagAskResponse(
                     "Không tìm thấy tài liệu xác thực phù hợp trong phạm vi quyền truy cập của bạn.",
                     List.of(),
                     null,
-                    null,
+                    gapId,
                     false
             );
         }

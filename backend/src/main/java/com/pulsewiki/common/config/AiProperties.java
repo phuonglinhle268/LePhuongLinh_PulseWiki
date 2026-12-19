@@ -31,7 +31,7 @@ public record AiProperties(
     /** Trả về tên model Embedding mặc định nếu chưa cấu hình. */
     public String resolvedEmbeddingModel() {
         return (geminiEmbeddingModel == null || geminiEmbeddingModel.isBlank())
-                ? "text-embedding-004"
+                ? "gemini-embedding-001"
                 : geminiEmbeddingModel.trim();
     }
 
