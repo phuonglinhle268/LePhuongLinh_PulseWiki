@@ -5,6 +5,10 @@
 import { apiDownloadBlob, apiRequest } from "./client";
 import type { PagedResponse } from "../types/common.types";
 import type {
+  DocumentAiSummaryResponse,
+  DocumentCompareResponse,
+} from "../types/rag.types";
+import type {
   CreateDocumentPayload,
   DocumentDetail,
   DocumentStatus,
@@ -130,4 +134,25 @@ export function downloadDocumentFile(
     ? `/documents/${documentId}/versions/${versionId}/file`
     : `/documents/${documentId}/file`;
   return apiDownloadBlob(path, fallbackName);
+}
+
+/** Tóm tắt tài liệu bằng AI (ưu tiên cache `ai_summary`). */
+export function summarizeDocument(
+  documentId: string,
+  versionId?: string
+): Promise<DocumentAiSummaryResponse> {
+  const query = versionId ? `?versionId=${encodeURIComponent(versionId)}` : "";
+  return apiRequest<DocumentAiSummaryResponse>(`/documents/${documentId}/summarize${query}`, {
+    method: "POST",
+  });
+}
+
+/** So sánh 2 phiên bản tài liệu (Line-level Diff cục bộ + Semantic Diff AI). */
+export function compareDocumentVersions(
+  documentId: string,
+  fromVersionId: string,
+  toVersionId: string
+): Promise<DocumentCompareResponse> {
+  const params = new URLSearchParams({ fromVersionId, toVersionId });
+  return apiRequest<DocumentCompareResponse>(`/documents/${documentId}/compare?${params.toString()}`);
 }

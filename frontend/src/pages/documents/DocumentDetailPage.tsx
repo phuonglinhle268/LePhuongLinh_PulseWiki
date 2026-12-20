@@ -4,7 +4,7 @@
  */
 
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import {
   Archive,
   ArrowLeft,
@@ -60,6 +60,8 @@ const VERSION_BADGE_MAP = {
 export function DocumentDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const location = useLocation();
+  const ragOriginState = (location.state as { fromRag?: boolean; sessionId?: string } | null) ?? null;
   const { user, departments } = useAuth();
 
   const [doc, setDoc] = useState<DocumentDetail | null>(null);
@@ -302,13 +304,25 @@ export function DocumentDetailPage() {
     <div className="space-y-6 animate-fade-up">
       {/* Thanh điều hướng trên */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <Link
-          to="/documents"
-          className="inline-flex items-center gap-1.5 text-sm text-ink-muted hover:text-brand transition-colors"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          <span>Kho Wiki nội bộ</span>
-        </Link>
+        <div className="flex flex-wrap items-center gap-3">
+          {ragOriginState?.fromRag && (
+            <Link
+              to="/rag"
+              state={{ sessionId: ragOriginState.sessionId }}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-ai-soft text-ai text-xs font-semibold hover:bg-ai/15 transition-colors"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span>Quay lại Hỏi đáp AI</span>
+            </Link>
+          )}
+          <Link
+            to="/documents"
+            className="inline-flex items-center gap-1.5 text-sm text-ink-muted hover:text-brand transition-colors"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            <span>Kho Wiki nội bộ</span>
+          </Link>
+        </div>
 
         <div className="flex flex-wrap items-center gap-2">
           {doc.fileStorageKey && (

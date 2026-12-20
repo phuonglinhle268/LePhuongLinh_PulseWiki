@@ -116,6 +116,7 @@ export function AppShell({ children }: AppShellProps) {
   const isHomeActive = location.pathname === "/";
   const isDocumentsActive = location.pathname.startsWith("/documents");
   const isIdpActive = location.pathname.startsWith("/idp");
+  const isRagActive = location.pathname.startsWith("/rag");
   const isAdminActive = location.pathname.startsWith("/admin");
 
   function handleLogout(notice?: string) {
@@ -196,18 +197,20 @@ export function AppShell({ children }: AppShellProps) {
           </Link>
         )}
 
-        <div
-          title="Tính năng đang được hoàn thiện và sẽ sớm ra mắt"
-          className="flex items-center justify-between px-3 py-2 rounded-xl text-ink-muted/65 cursor-default select-none"
+        <Link
+          to="/rag"
+          onClick={() => setMobileMenuOpen(false)}
+          className={`flex items-center justify-between px-3 py-2 rounded-xl transition-all duration-150 ${
+            isRagActive
+              ? "bg-ai-soft text-ai font-semibold shadow-sm shadow-ai/5"
+              : "text-ink-muted hover:bg-canvas hover:text-ink"
+          }`}
         >
           <span className="flex items-center gap-2.5">
-            <MessageSquareText className="w-4 h-4 shrink-0 text-ai/75" />
+            <MessageSquareText className="w-4 h-4 shrink-0 text-ai" />
             <span>Hỏi đáp AI</span>
           </span>
-          <span className="text-[10px] px-1.5 py-0.5 rounded-md bg-ai-soft text-ai">
-            Sắp ra mắt
-          </span>
-        </div>
+        </Link>
 
         <div
           title="Tính năng đang được hoàn thiện và sẽ sớm ra mắt"
