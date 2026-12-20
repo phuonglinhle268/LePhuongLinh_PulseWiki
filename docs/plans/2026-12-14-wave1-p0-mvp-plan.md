@@ -73,7 +73,7 @@
 
 ---
 
-### Nhóm 4 (`KAN-33`): Hybrid RAG, Tóm tắt/So sánh & FE Hỏi đáp AI (`M4, M5`) — **[IN PROGRESS]** (`32.` → `39.`)
+### Nhóm 4 (`KAN-33`): Hybrid RAG, Tóm tắt/So sánh & FE Hỏi đáp AI (`M4, M5`) — **[DONE]** (`32.` → `39.`)
 **Đầu ra kiểm chứng đầu-cuối (Core Product Demo):** Hỏi đáp AI tiếng Việt ngay trên Split-View có trích dẫn `[1]..[n]` highlight đoạn gốc, lọc quyền cứng trong SQL `WHERE` (0% rò rỉ), fallback Keyword FTS khi AI lỗi, gom nhóm `Knowledge Gap`, tóm tắt có cache và so sánh 2 phiên bản `v1.0` vs `v2.0`.
 - [x] `32. KAN-34` `[BE]` `HybridSearchRepository` (FTS + `pgvector` dùng chung SQL `WHERE` lọc quyền & `CURRENT`)
 - [x] `33. KAN-35` `[AI]` Thuật toán gộp RRF (`k=60`), tích hợp Cohere `RerankClient` & ngưỡng tin cậy `0.45`
@@ -82,7 +82,7 @@
 - [x] `36. KAN-38` `[QA]` Security RAG Test Harness (`AT-01`, `AT-02`, `AT-05`, `AT-07`, `AT-08`, `AT-09`)
 - [x] `37. KAN-39` `[AI]` API tóm tắt tài liệu `summarize` (cache `ai_summary`, khóa khi `ai_indexable=false`)
 - [x] `38. KAN-40` `[BE]` API `compare` so sánh 2 phiên bản (Line-level Diff cục bộ + Semantic Diff AI)
-- [ ] `39. KAN-52` `[FE]` Dựng trang Hỏi đáp AI Split-View (Chat trích dẫn + Citation Viewer highlight đoạn gốc)
+- [x] `39. KAN-52` `[FE]` Dựng trang Hỏi đáp AI Split-View (Chat trích dẫn + Citation Viewer highlight đoạn gốc)
 
 ---
 
