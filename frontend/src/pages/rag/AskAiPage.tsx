@@ -135,8 +135,13 @@ export function AskAiPage() {
     if (routeState?.sessionId) {
       return routeState.sessionId;
     }
-    const existing = storageKey ? loadSavedSessions(storageKey) : [];
-    return existing[0]?.id ?? `chat-${Date.now()}`;
+    const resumeId = sessionStorage.getItem("pulsewiki_rag_resume_session");
+    if (resumeId) {
+      sessionStorage.removeItem("pulsewiki_rag_resume_session");
+      return resumeId;
+    }
+    // Mặc định khi mới vào trang Hỏi đáp AI luôn bắt đầu cuộc hội thoại trống mới
+    return `chat-${Date.now()}`;
   });
   const [historyOpen, setHistoryOpen] = useState(false);
   const historyPopoverRef = useRef<HTMLDivElement>(null);
@@ -675,6 +680,7 @@ export function AskAiPage() {
               <Link
                 to={`/documents/${viewerDoc.id}`}
                 state={{ fromRag: true, sessionId: activeSessionId }}
+                onClick={() => sessionStorage.setItem("pulsewiki_rag_resume_session", activeSessionId)}
                 className="inline-flex items-center gap-1 text-xs font-medium text-brand hover:underline shrink-0"
               >
                 <span>Mở tài liệu</span>

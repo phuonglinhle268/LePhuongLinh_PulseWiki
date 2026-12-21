@@ -4,6 +4,7 @@
  */
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { createPortal } from "react-dom";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import {
   BookOpen,
@@ -44,6 +45,19 @@ const SECURITY_LABELS: Record<SecurityLevel, string> = {
   DEPARTMENT: "Phòng ban",
   RESTRICTED: "Hạn chế",
 };
+
+const CUSTOM_DOC_TYPE_PREFIX = "LOAI:";
+
+function getDocTypeDisplay(docType: DocType, tags?: string[]): string {
+  if (docType === "OTHER" && tags && tags.length > 0) {
+    const customTag = tags.find((t) => t.startsWith(CUSTOM_DOC_TYPE_PREFIX));
+    if (customTag) {
+      const label = customTag.slice(CUSTOM_DOC_TYPE_PREFIX.length).trim();
+      if (label) return label;
+    }
+  }
+  return DOC_TYPE_LABELS[docType];
+}
 
 function renderDocStatusBadge(status: DocumentStatus) {
   switch (status as string) {
@@ -98,12 +112,22 @@ export function DocumentsListPage() {
   const [newTitle, setNewTitle] = useState("");
   const [newDeptId, setNewDeptId] = useState("");
   const [newDocType, setNewDocType] = useState<DocType>("SOP");
+  const [newCustomDocType, setNewCustomDocType] = useState("");
   const [newSecurity, setNewSecurity] = useState<SecurityLevel>("DEPARTMENT");
   const [newAiIndexable, setNewAiIndexable] = useState(true);
   const [newPublish, setNewPublish] = useState(false);
   const [newContent, setNewContent] = useState("");
   const [creating, setCreating] = useState(false);
   const [createError, setCreateError] = useState<string | null>(null);
+  const [createFieldErrors, setCreateFieldErrors] = useState<{
+    title?: string;
+    departmentId?: string;
+    docType?: string;
+    customDocType?: string;
+    securityLevel?: string;
+    content?: string;
+  }>({});
+  const [createDiscardConfirmOpen, setCreateDiscardConfirmOpen] = useState(false);
 
   const canCreate = user?.role !== "VIEWER";
   const canPublishDirectly = user?.role === "COMPANY_ADMIN" || user?.role === "DOC_OWNER";
@@ -149,13 +173,87 @@ export function DocumentsListPage() {
     }
   }
 
+  const hasCreateDraftInput =
+    newTitle.trim().length > 0 ||
+    newContent.trim().length > 0 ||
+    newCustomDocType.trim().length > 0;
+
+  function handleRequestCloseCreate() {
+    if (creating) return;
+    if (hasCreateDraftInput) {
+      setCreateDiscardConfirmOpen(true);
+      return;
+    }
+    setCreateOpen(false);
+  }
+
+  function handleConfirmDiscardCreate() {
+    setCreateDiscardConfirmOpen(false);
+    setCreateOpen(false);
+    setNewTitle("");
+    setNewContent("");
+    setNewCustomDocType("");
+    setCreateError(null);
+    setCreateFieldErrors({});
+  }
+
+  useEffect(() => {
+    if (!createOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      if (createDiscardConfirmOpen) {
+        setCreateDiscardConfirmOpen(false);
+      } else if (!creating) {
+        if (
+          newTitle.trim().length > 0 ||
+          newContent.trim().length > 0 ||
+          newCustomDocType.trim().length > 0
+        ) {
+          setCreateDiscardConfirmOpen(true);
+        } else {
+          setCreateOpen(false);
+        }
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [createOpen, createDiscardConfirmOpen, newTitle, newContent, newCustomDocType, creating]);
+
   async function handleCreateDocument(event: FormEvent) {
     event.preventDefault();
     setCreateError(null);
-    if (!newTitle.trim() || !newContent.trim() || !newDeptId) {
-      setCreateError("Vui lòng nhập đầy đủ tiêu đề, phòng ban và nội dung tài liệu.");
+    const nextErrors: typeof createFieldErrors = {};
+
+    if (!newTitle.trim()) {
+      nextErrors.title = "Tiêu đề tài liệu không được để trống.";
+    } else if (newTitle.trim().length > 255) {
+      nextErrors.title = "Tiêu đề tài liệu tối đa 255 ký tự.";
+    }
+    if (!newDeptId) {
+      nextErrors.departmentId = "Phòng ban cố định không được để trống.";
+    }
+    if (!newDocType) {
+      nextErrors.docType = "Loại tài liệu không được để trống.";
+    }
+    if (newDocType === "OTHER") {
+      if (!newCustomDocType.trim()) {
+        nextErrors.customDocType = "Vui lòng nhập tên loại tài liệu khác.";
+      } else if (newCustomDocType.trim().length > 35) {
+        nextErrors.customDocType = "Tên loại tài liệu khác tối đa 35 ký tự.";
+      }
+    }
+    if (!newSecurity) {
+      nextErrors.securityLevel = "Mức độ bảo mật không được để trống.";
+    }
+    if (!newContent.trim()) {
+      nextErrors.content = "Nội dung tài liệu không được để trống.";
+    }
+
+    if (Object.keys(nextErrors).length > 0) {
+      setCreateFieldErrors(nextErrors);
       return;
     }
+    setCreateFieldErrors({});
 
     setCreating(true);
     try {
@@ -166,6 +264,10 @@ export function DocumentsListPage() {
         securityLevel: newSecurity,
         aiIndexable: newAiIndexable,
         contentMarkdown: newContent,
+        tags:
+          newDocType === "OTHER"
+            ? [`${CUSTOM_DOC_TYPE_PREFIX}${newCustomDocType.trim()}`]
+            : undefined,
         publish: canPublishDirectly ? newPublish : false,
       });
       setCreateOpen(false);
@@ -310,7 +412,7 @@ export function DocumentsListPage() {
                         {doc.title}
                       </Link>
                       <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-ink-muted">
-                        <span>{DOC_TYPE_LABELS[doc.docType]}</span>
+                        <span>{getDocTypeDisplay(doc.docType, doc.tags)}</span>
                         <span>•</span>
                         <span className="inline-flex items-center gap-1">
                           {doc.securityLevel === "RESTRICTED" && (
@@ -377,150 +479,301 @@ export function DocumentsListPage() {
       )}
 
       {/* Modal soạn thảo tài liệu mới */}
-      {createOpen && (
-        <div className="fixed inset-0 z-50 bg-ink/40 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="w-full max-w-2xl rounded-2xl bg-canvas border border-line shadow-2xl overflow-hidden animate-pop-in">
-            <div className="px-6 py-4 border-b border-line flex items-center justify-between bg-sidebar/50">
-              <div className="flex items-center gap-2 font-semibold text-ink">
-                <Sparkles className="w-4 h-4 text-brand" />
-                <span>Soạn tài liệu Wiki mới</span>
-              </div>
-              <button
-                type="button"
-                onClick={() => setCreateOpen(false)}
-                className="p-1.5 rounded-lg text-ink-muted hover:text-ink hover:bg-surface-container"
-                aria-label="Đóng hộp thoại"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <form onSubmit={handleCreateDocument} className="p-6 space-y-4 max-h-[80vh] overflow-y-auto">
-              {createError && <ErrorBanner error={createError} />}
-
-              <div>
-                <label className="block text-xs font-semibold text-ink mb-1.5">
-                  Tiêu đề tài liệu <span className="text-red-500">*</span>
-                </label>
-                <input
-                  type="text"
-                  value={newTitle}
-                  onChange={(e) => setNewTitle(e.target.value)}
-                  placeholder="Ví dụ: Quy trình hoàn ứng công tác phí 2026"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-line bg-canvas text-sm focus:outline-none focus:border-brand"
-                />
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div>
-                  <label className="block text-xs font-semibold text-ink mb-1.5">
-                    Phòng ban <span className="text-red-500">*</span>
-                  </label>
-                  <select
-                    value={newDeptId}
-                    onChange={(e) => setNewDeptId(e.target.value)}
-                    className="w-full px-3 py-2.5 rounded-xl border border-line bg-canvas text-sm focus:outline-none focus:border-brand"
-                  >
-                    {departments.map((d) => (
-                      <option key={d.id} value={d.id}>
-                        {d.name}
-                      </option>
-                    ))}
-                  </select>
+      {createOpen &&
+        createPortal(
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="create-doc-modal-title"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) {
+                handleRequestCloseCreate();
+              }
+            }}
+            className="fixed inset-0 z-[100] bg-ink/50 backdrop-blur-[2px] flex items-center justify-center p-4 sm:p-6"
+          >
+            <div className="w-full max-w-4xl rounded-2xl bg-canvas border border-line shadow-2xl overflow-hidden animate-pop-in">
+              <div className="px-6 py-4 border-b border-line flex items-center justify-between bg-sidebar/50">
+                <div className="flex items-center gap-2 font-semibold text-base text-ink">
+                  <Sparkles className="w-4 h-4 text-brand" />
+                  <span id="create-doc-modal-title">Soạn tài liệu Wiki mới</span>
                 </div>
+                <button
+                  type="button"
+                  onClick={handleRequestCloseCreate}
+                  className="p-1.5 rounded-lg text-ink-muted hover:text-ink hover:bg-surface-container"
+                  aria-label="Đóng hộp thoại"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <form onSubmit={handleCreateDocument} className="p-6 space-y-5 max-h-[85vh] overflow-y-auto">
+                {createError && (
+                  <ErrorBanner error={createError} onDismiss={() => setCreateError(null)} />
+                )}
 
                 <div>
                   <label className="block text-xs font-semibold text-ink mb-1.5">
-                    Loại tài liệu
+                    Tiêu đề tài liệu <span className="text-red-500">*</span>
                   </label>
-                  <select
-                    value={newDocType}
-                    onChange={(e) => setNewDocType(e.target.value as DocType)}
-                    className="w-full px-3 py-2.5 rounded-xl border border-line bg-canvas text-sm focus:outline-none focus:border-brand"
-                  >
-                    {Object.entries(DOC_TYPE_LABELS).map(([k, label]) => (
-                      <option key={k} value={k}>
-                        {label}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-ink mb-1.5">
-                    Phạm vi truy cập
-                  </label>
-                  <select
-                    value={newSecurity}
-                    onChange={(e) => setNewSecurity(e.target.value as SecurityLevel)}
-                    className="w-full px-3 py-2.5 rounded-xl border border-line bg-canvas text-sm focus:outline-none focus:border-brand"
-                  >
-                    {Object.entries(SECURITY_LABELS).map(([k, label]) => (
-                      <option key={k} value={k}>
-                        {label}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-ink mb-1.5">
-                  Nội dung Markdown <span className="text-red-500">*</span>
-                </label>
-                <textarea
-                  rows={8}
-                  value={newContent}
-                  onChange={(e) => setNewContent(e.target.value)}
-                  placeholder="# Mục tiêu&#10;Nhập nội dung quy trình hoặc chính sách tại đây..."
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-line bg-canvas font-mono text-sm focus:outline-none focus:border-brand"
-                />
-              </div>
-
-              <div className="flex flex-wrap items-center gap-5 text-xs text-ink">
-                <label className="inline-flex items-center gap-2 cursor-pointer">
                   <input
-                    type="checkbox"
-                    checked={newAiIndexable}
-                    onChange={(e) => setNewAiIndexable(e.target.checked)}
-                    className="rounded border-line text-brand focus:ring-brand"
+                    type="text"
+                    value={newTitle}
+                    onChange={(e) => {
+                      setNewTitle(e.target.value);
+                      if (createFieldErrors.title) {
+                        setCreateFieldErrors((prev) => ({ ...prev, title: undefined }));
+                      }
+                    }}
+                    placeholder="Ví dụ: Quy trình hoàn ứng công tác phí 2026"
+                    className={`w-full px-3.5 py-2.5 rounded-xl border bg-canvas text-sm focus:outline-none ${
+                      createFieldErrors.title
+                        ? "border-red-400 focus:border-red-500"
+                        : "border-line focus:border-brand"
+                    }`}
                   />
-                  <span>Cho phép AI sử dụng để trả lời câu hỏi</span>
-                </label>
+                  {createFieldErrors.title && (
+                    <p className="mt-1 text-xs text-red-600">{createFieldErrors.title}</p>
+                  )}
+                </div>
 
-                {canPublishDirectly && (
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div>
+                    <label className="block text-xs font-semibold text-ink mb-1.5">
+                      Phòng ban <span className="text-red-500">*</span>
+                    </label>
+                    <select
+                      value={newDeptId}
+                      onChange={(e) => {
+                        setNewDeptId(e.target.value);
+                        if (createFieldErrors.departmentId) {
+                          setCreateFieldErrors((prev) => ({ ...prev, departmentId: undefined }));
+                        }
+                      }}
+                      className={`w-full px-3 py-2.5 rounded-xl border bg-canvas text-sm focus:outline-none ${
+                        createFieldErrors.departmentId
+                          ? "border-red-400 focus:border-red-500"
+                          : "border-line focus:border-brand"
+                      }`}
+                    >
+                      {departments.map((d) => (
+                        <option key={d.id} value={d.id}>
+                          {d.name}
+                        </option>
+                      ))}
+                    </select>
+                    {createFieldErrors.departmentId && (
+                      <p className="mt-1 text-xs text-red-600">{createFieldErrors.departmentId}</p>
+                    )}
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-ink mb-1.5">
+                      Loại tài liệu <span className="text-red-500">*</span>
+                    </label>
+                    <select
+                      value={newDocType}
+                      onChange={(e) => {
+                        const val = e.target.value as DocType;
+                        setNewDocType(val);
+                        if (val !== "OTHER") {
+                          setNewCustomDocType("");
+                        }
+                        setCreateFieldErrors((prev) => ({
+                          ...prev,
+                          docType: undefined,
+                          customDocType: val !== "OTHER" ? undefined : prev.customDocType,
+                        }));
+                      }}
+                      className={`w-full px-3 py-2.5 rounded-xl border bg-canvas text-sm focus:outline-none ${
+                        createFieldErrors.docType
+                          ? "border-red-400 focus:border-red-500"
+                          : "border-line focus:border-brand"
+                      }`}
+                    >
+                      {Object.entries(DOC_TYPE_LABELS).map(([k, label]) => (
+                        <option key={k} value={k}>
+                          {label}
+                        </option>
+                      ))}
+                    </select>
+                    {createFieldErrors.docType && (
+                      <p className="mt-1 text-xs text-red-600">{createFieldErrors.docType}</p>
+                    )}
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-ink mb-1.5">
+                      Phạm vi truy cập <span className="text-red-500">*</span>
+                    </label>
+                    <select
+                      value={newSecurity}
+                      onChange={(e) => {
+                        setNewSecurity(e.target.value as SecurityLevel);
+                        if (createFieldErrors.securityLevel) {
+                          setCreateFieldErrors((prev) => ({ ...prev, securityLevel: undefined }));
+                        }
+                      }}
+                      className={`w-full px-3 py-2.5 rounded-xl border bg-canvas text-sm focus:outline-none ${
+                        createFieldErrors.securityLevel
+                          ? "border-red-400 focus:border-red-500"
+                          : "border-line focus:border-brand"
+                      }`}
+                    >
+                      {Object.entries(SECURITY_LABELS).map(([k, label]) => (
+                        <option key={k} value={k}>
+                          {label}
+                        </option>
+                      ))}
+                    </select>
+                    {createFieldErrors.securityLevel && (
+                      <p className="mt-1 text-xs text-red-600">{createFieldErrors.securityLevel}</p>
+                    )}
+                  </div>
+                </div>
+
+                {newDocType === "OTHER" && (
+                  <div>
+                    <label className="block text-xs font-semibold text-ink mb-1.5">
+                      Tên loại tài liệu khác <span className="text-red-500">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      maxLength={35}
+                      value={newCustomDocType}
+                      onChange={(e) => {
+                        setNewCustomDocType(e.target.value);
+                        if (createFieldErrors.customDocType) {
+                          setCreateFieldErrors((prev) => ({ ...prev, customDocType: undefined }));
+                        }
+                      }}
+                      placeholder="Ví dụ: Biên bản họp, Thông báo nội bộ, Hợp đồng mẫu..."
+                      className={`w-full px-3.5 py-2.5 rounded-xl border bg-canvas text-sm focus:outline-none ${
+                        createFieldErrors.customDocType
+                          ? "border-red-400 focus:border-red-500"
+                          : "border-line focus:border-brand"
+                      }`}
+                    />
+                    {createFieldErrors.customDocType && (
+                      <p className="mt-1 text-xs text-red-600">{createFieldErrors.customDocType}</p>
+                    )}
+                  </div>
+                )}
+
+                <div>
+                  <label className="block text-xs font-semibold text-ink mb-1.5">
+                    Nội dung Markdown <span className="text-red-500">*</span>
+                  </label>
+                  <textarea
+                    rows={12}
+                    value={newContent}
+                    onChange={(e) => {
+                      setNewContent(e.target.value);
+                      if (createFieldErrors.content) {
+                        setCreateFieldErrors((prev) => ({ ...prev, content: undefined }));
+                      }
+                    }}
+                    placeholder="# Mục tiêu&#10;Nhập nội dung quy trình hoặc chính sách tại đây..."
+                    className={`w-full px-3.5 py-2.5 rounded-xl border bg-canvas font-mono text-sm focus:outline-none ${
+                      createFieldErrors.content
+                        ? "border-red-400 focus:border-red-500"
+                        : "border-line focus:border-brand"
+                    }`}
+                  />
+                  {createFieldErrors.content && (
+                    <p className="mt-1 text-xs text-red-600">{createFieldErrors.content}</p>
+                  )}
+                </div>
+
+                <div className="flex flex-wrap items-center gap-5 text-xs text-ink">
                   <label className="inline-flex items-center gap-2 cursor-pointer">
                     <input
                       type="checkbox"
-                      checked={newPublish}
-                      onChange={(e) => setNewPublish(e.target.checked)}
+                      checked={newAiIndexable}
+                      onChange={(e) => setNewAiIndexable(e.target.checked)}
                       className="rounded border-line text-brand focus:ring-brand"
                     />
-                    <span>Xuất bản chính thức ngay</span>
+                    <span>Cho phép AI sử dụng để trả lời câu hỏi</span>
                   </label>
-                )}
-              </div>
 
-              <div className="pt-2 flex justify-end gap-2.5">
-                <button
-                  type="button"
-                  onClick={() => setCreateOpen(false)}
-                  className="px-4 py-2 rounded-xl border border-line text-sm font-medium text-ink-muted hover:text-ink"
-                >
-                  Hủy
-                </button>
-                <button
-                  type="submit"
-                  disabled={creating}
-                  className="px-5 py-2 rounded-xl bg-brand hover:bg-brand-hover text-white text-sm font-semibold disabled:opacity-50"
-                >
-                  {creating ? "Đang lưu..." : "Lưu tài liệu"}
-                </button>
+                  {canPublishDirectly && (
+                    <label className="inline-flex items-center gap-2 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={newPublish}
+                        onChange={(e) => setNewPublish(e.target.checked)}
+                        className="rounded border-line text-brand focus:ring-brand"
+                      />
+                      <span>Xuất bản chính thức ngay</span>
+                    </label>
+                  )}
+                </div>
+
+                <div className="pt-2 flex justify-end gap-2.5">
+                  <button
+                    type="button"
+                    onClick={handleRequestCloseCreate}
+                    className="px-4 py-2.5 rounded-xl border border-line text-sm font-medium text-ink-muted hover:text-ink"
+                  >
+                    Hủy
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={creating}
+                    className="px-5 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-white text-sm font-semibold disabled:opacity-50"
+                  >
+                    {creating ? "Đang lưu..." : "Lưu tài liệu"}
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            {createDiscardConfirmOpen && (
+              <div
+                role="alertdialog"
+                aria-modal="true"
+                aria-labelledby="create-discard-title"
+                onClick={(e) => {
+                  if (e.target === e.currentTarget) {
+                    setCreateDiscardConfirmOpen(false);
+                  }
+                }}
+                className="fixed inset-0 z-[110] bg-ink/50 flex items-center justify-center p-4"
+              >
+                <div className="w-full max-w-md rounded-2xl bg-canvas border border-line shadow-2xl overflow-hidden animate-pop-in">
+                  <div className="px-5 py-4 border-b border-line bg-sidebar/50">
+                    <h3 id="create-discard-title" className="text-sm font-semibold text-ink">
+                      Xác nhận đóng biểu mẫu?
+                    </h3>
+                  </div>
+                  <div className="p-5 space-y-4">
+                    <p className="text-sm text-ink-muted leading-relaxed">
+                      Tiêu đề hoặc nội dung tài liệu bạn đã nhập sẽ bị mất nếu đóng biểu mẫu này.
+                    </p>
+                    <div className="flex justify-end gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setCreateDiscardConfirmOpen(false)}
+                        className="px-4 py-2 rounded-xl border border-line bg-canvas hover:bg-sidebar text-xs font-medium text-ink transition-colors"
+                      >
+                        Tiếp tục soạn
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleConfirmDiscardCreate}
+                        className="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-semibold transition-colors"
+                      >
+                        Bỏ nội dung & Đóng
+                      </button>
+                    </div>
+                  </div>
+                </div>
               </div>
-            </form>
-          </div>
-        </div>
-      )}
+            )}
+          </div>,
+          document.body
+        )}
     </div>
   );
 }

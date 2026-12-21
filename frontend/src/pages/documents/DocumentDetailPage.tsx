@@ -4,7 +4,8 @@
  */
 
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
-import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
+import { createPortal } from "react-dom";
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import {
   Archive,
   ArrowLeft,
@@ -48,6 +49,7 @@ import type {
 import { formatDateTimeVn } from "../../utils/format";
 import { computeLineDiff, renderSafeMarkdownHtml } from "../../utils/markdown";
 import { ErrorBanner } from "../../components/common/ErrorBanner";
+import { SuccessBanner } from "../../components/common/SuccessBanner";
 import { LoadingState } from "../../components/common/LoadingState";
 import { StatusBadge } from "../../components/common/StatusBadge";
 
@@ -61,7 +63,9 @@ export function DocumentDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const location = useLocation();
-  const ragOriginState = (location.state as { fromRag?: boolean; sessionId?: string } | null) ?? null;
+  const [searchParams] = useSearchParams();
+  const originState =
+    (location.state as { fromRag?: boolean; fromTriage?: boolean; sessionId?: string } | null) ?? null;
   const { user, departments } = useAuth();
 
   const [doc, setDoc] = useState<DocumentDetail | null>(null);
@@ -71,7 +75,10 @@ export function DocumentDetailPage() {
   const [actionNotice, setActionNotice] = useState<string | null>(null);
 
   // Chế độ xem / chỉnh sửa
-  const [activeTab, setActiveTab] = useState<"read" | "versions" | "diff">("read");
+  const initialTab = searchParams.get("tab");
+  const [activeTab, setActiveTab] = useState<"read" | "versions" | "diff">(
+    initialTab === "versions" || initialTab === "diff" ? initialTab : "read"
+  );
   const [editing, setEditing] = useState(false);
   const [editTitle, setEditTitle] = useState("");
   const [editDocType, setEditDocType] = useState<DocType>("SOP");
@@ -82,6 +89,11 @@ export function DocumentDetailPage() {
   const [changeNote, setChangeNote] = useState("");
   const [publishNewVersion, setPublishNewVersion] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [editFieldErrors, setEditFieldErrors] = useState<{
+    title?: string;
+    content?: string;
+    changeNote?: string;
+  }>({});
 
   // So sánh Diff 2 phiên bản
   const [leftVersionId, setLeftVersionId] = useState("");
@@ -92,6 +104,8 @@ export function DocumentDetailPage() {
   const [flagType, setFlagType] = useState<FlagType>("OUTDATED");
   const [flagReason, setFlagReason] = useState("");
   const [submittingFlag, setSubmittingFlag] = useState(false);
+  const [flagReasonError, setFlagReasonError] = useState<string | null>(null);
+  const [flagDiscardConfirmOpen, setFlagDiscardConfirmOpen] = useState(false);
 
   const [retryingIndex, setRetryingIndex] = useState(false);
 
@@ -154,13 +168,40 @@ export function DocumentDetailPage() {
     if (!doc) return;
     setError(null);
     setActionNotice(null);
+
+    const nextErrors: typeof editFieldErrors = {};
+
+    if (saveAsNewVersion) {
+      if (!editContent.trim()) {
+        nextErrors.content = "Nội dung phiên bản mới không được để trống.";
+      }
+      if (changeNote.trim().length > 500) {
+        nextErrors.changeNote = "Ghi chú thay đổi tối đa 500 ký tự.";
+      }
+    } else {
+      if (!editTitle.trim()) {
+        nextErrors.title = "Tiêu đề tài liệu không được để trống.";
+      } else if (editTitle.trim().length > 255) {
+        nextErrors.title = "Tiêu đề tài liệu tối đa 255 ký tự.";
+      }
+      if (!editContent.trim()) {
+        nextErrors.content = "Nội dung tài liệu không được để trống.";
+      }
+    }
+
+    if (Object.keys(nextErrors).length > 0) {
+      setEditFieldErrors(nextErrors);
+      return;
+    }
+    setEditFieldErrors({});
+
     setSaving(true);
 
     try {
       if (saveAsNewVersion) {
         await createNewDocumentVersion(doc.id, {
           contentMarkdown: editContent,
-          expectedLockVersion: doc.lockVersion,
+          lockVersion: doc.lockVersion,
           changeNote: changeNote.trim() || undefined,
           publish: isOwnerOrAdmin ? publishNewVersion : false,
         });
@@ -172,7 +213,8 @@ export function DocumentDetailPage() {
           securityLevel: editSecurity,
           aiIndexable: editAiIndexable,
           contentMarkdown: editContent,
-          expectedLockVersion: doc.lockVersion,
+          lockVersion: doc.lockVersion,
+          tags: doc.tags,
         });
         setActionNotice("Đã lưu thay đổi tài liệu thành công.");
       }
@@ -261,9 +303,48 @@ export function DocumentDetailPage() {
     }
   }
 
+  function handleRequestCloseFlag() {
+    if (submittingFlag) return;
+    if (flagReason.trim().length > 0) {
+      setFlagDiscardConfirmOpen(true);
+      return;
+    }
+    setFlagOpen(false);
+  }
+
+  function handleConfirmDiscardFlag() {
+    setFlagDiscardConfirmOpen(false);
+    setFlagOpen(false);
+    setFlagReason("");
+    setFlagReasonError(null);
+  }
+
+  useEffect(() => {
+    if (!flagOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      if (flagDiscardConfirmOpen) {
+        setFlagDiscardConfirmOpen(false);
+      } else if (!submittingFlag) {
+        if (flagReason.trim().length > 0) {
+          setFlagDiscardConfirmOpen(true);
+        } else {
+          setFlagOpen(false);
+        }
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [flagOpen, flagDiscardConfirmOpen, flagReason, submittingFlag]);
+
   async function handleSubmitFlag(event: FormEvent) {
     event.preventDefault();
-    if (!doc || !flagReason.trim()) return;
+    if (!doc) return;
+    if (!flagReason.trim()) {
+      setFlagReasonError("Vui lòng nhập chi tiết cần rà soát.");
+      return;
+    }
+    setFlagReasonError(null);
     setSubmittingFlag(true);
     setError(null);
     try {
@@ -272,6 +353,7 @@ export function DocumentDetailPage() {
         reason: flagReason.trim(),
       });
       setActionNotice(res.message);
+      setFlagDiscardConfirmOpen(false);
       setFlagOpen(false);
       setFlagReason("");
       await loadData();
@@ -305,15 +387,32 @@ export function DocumentDetailPage() {
       {/* Thanh điều hướng trên */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-3">
-          {ragOriginState?.fromRag && (
+          {originState?.fromRag ? (
             <Link
               to="/rag"
-              state={{ sessionId: ragOriginState.sessionId }}
+              state={{ sessionId: originState.sessionId }}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-ai-soft text-ai text-xs font-semibold hover:bg-ai/15 transition-colors"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>Quay lại Hỏi đáp AI</span>
             </Link>
+          ) : originState?.fromTriage ? (
+            <Link
+              to="/triage"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-brand-soft text-brand text-xs font-semibold hover:bg-brand/15 transition-colors"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span>Quay lại Duyệt đề xuất</span>
+            </Link>
+          ) : (
+            <button
+              type="button"
+              onClick={() => navigate(-1)}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sidebar border border-line text-ink text-xs font-semibold hover:border-brand/40 transition-colors"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span>Quay lại trang trước</span>
+            </button>
           )}
           <Link
             to="/documents"
@@ -371,13 +470,8 @@ export function DocumentDetailPage() {
         </div>
       </div>
 
-      {error && <ErrorBanner error={error} />}
-      {actionNotice && (
-        <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900 flex items-center gap-2">
-          <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-          <span>{actionNotice}</span>
-        </div>
-      )}
+      {error && <ErrorBanner error={error} onDismiss={() => setError(null)} />}
+      <SuccessBanner message={actionNotice} onDismiss={() => setActionNotice(null)} />
 
       {/* Tiêu đề & Metadata chính */}
       <div className="rounded-2xl border border-line bg-canvas p-6 space-y-4">
@@ -395,6 +489,18 @@ export function DocumentDetailPage() {
             <h1 className="text-2xl font-bold text-ink">{doc.title}</h1>
             <div className="flex flex-wrap items-center gap-3 text-xs text-ink-muted">
               <span>Phòng ban: <strong className="text-ink">{deptName}</strong></span>
+              {doc.docType === "OTHER" &&
+                doc.tags?.find((t) => t.startsWith("LOAI:")) && (
+                  <>
+                    <span>•</span>
+                    <span>
+                      Loại:{" "}
+                      <strong className="text-ink">
+                        {doc.tags.find((t) => t.startsWith("LOAI:"))!.slice(5)}
+                      </strong>
+                    </span>
+                  </>
+                )}
               <span>•</span>
               <span>Cập nhật: {formatDateTimeVn(doc.updatedAt)}</span>
               <span>•</span>
@@ -518,17 +624,33 @@ export function DocumentDetailPage() {
         <form onSubmit={handleSaveEdit} className="rounded-2xl border border-line bg-canvas p-6 space-y-5">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div className="sm:col-span-2">
-              <label className="block text-xs font-semibold text-ink mb-1.5">Tiêu đề</label>
+              <label className="block text-xs font-semibold text-ink mb-1.5">
+                Tiêu đề {!saveAsNewVersion && <span className="text-red-500">*</span>}
+              </label>
               <input
                 type="text"
                 value={editTitle}
-                onChange={(e) => setEditTitle(e.target.value)}
+                onChange={(e) => {
+                  setEditTitle(e.target.value);
+                  if (editFieldErrors.title) {
+                    setEditFieldErrors((prev) => ({ ...prev, title: undefined }));
+                  }
+                }}
                 disabled={saveAsNewVersion}
-                className="w-full px-3.5 py-2 rounded-xl border border-line text-sm disabled:bg-sidebar"
+                className={`w-full px-3.5 py-2 rounded-xl border text-sm disabled:bg-sidebar focus:outline-none ${
+                  editFieldErrors.title
+                    ? "border-red-400 focus:border-red-500"
+                    : "border-line focus:border-brand"
+                }`}
               />
+              {editFieldErrors.title && (
+                <p className="mt-1 text-xs text-red-600">{editFieldErrors.title}</p>
+              )}
             </div>
             <div>
-              <label className="block text-xs font-semibold text-ink mb-1.5">Phạm vi</label>
+              <label className="block text-xs font-semibold text-ink mb-1.5">
+                Phạm vi {!saveAsNewVersion && <span className="text-red-500">*</span>}
+              </label>
               <select
                 value={editSecurity}
                 onChange={(e) => setEditSecurity(e.target.value as SecurityLevel)}
@@ -545,14 +667,26 @@ export function DocumentDetailPage() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-semibold text-ink mb-1.5">
-                Trình soạn thảo Markdown
+                Trình soạn thảo Markdown <span className="text-red-500">*</span>
               </label>
               <textarea
                 rows={14}
                 value={editContent}
-                onChange={(e) => setEditContent(e.target.value)}
-                className="w-full p-4 rounded-xl border border-line font-mono text-sm focus:outline-none focus:border-brand"
+                onChange={(e) => {
+                  setEditContent(e.target.value);
+                  if (editFieldErrors.content) {
+                    setEditFieldErrors((prev) => ({ ...prev, content: undefined }));
+                  }
+                }}
+                className={`w-full p-4 rounded-xl border font-mono text-sm focus:outline-none ${
+                  editFieldErrors.content
+                    ? "border-red-400 focus:border-red-500"
+                    : "border-line focus:border-brand"
+                }`}
               />
+              {editFieldErrors.content && (
+                <p className="mt-1 text-xs text-red-600">{editFieldErrors.content}</p>
+              )}
             </div>
             <div>
               <div className="text-xs font-semibold text-ink mb-1.5">
@@ -588,13 +722,27 @@ export function DocumentDetailPage() {
           </div>
 
           {saveAsNewVersion && (
-            <input
-              type="text"
-              value={changeNote}
-              onChange={(e) => setChangeNote(e.target.value)}
-              placeholder="Ghi chú thay đổi (ví dụ: Cập nhật định mức phụ cấp mới)..."
-              className="w-full px-3.5 py-2 rounded-xl border border-line text-sm"
-            />
+            <div>
+              <input
+                type="text"
+                value={changeNote}
+                onChange={(e) => {
+                  setChangeNote(e.target.value);
+                  if (editFieldErrors.changeNote) {
+                    setEditFieldErrors((prev) => ({ ...prev, changeNote: undefined }));
+                  }
+                }}
+                placeholder="Ghi chú thay đổi (ví dụ: Cập nhật định mức phụ cấp mới)..."
+                className={`w-full px-3.5 py-2 rounded-xl border text-sm focus:outline-none ${
+                  editFieldErrors.changeNote
+                    ? "border-red-400 focus:border-red-500"
+                    : "border-line focus:border-brand"
+                }`}
+              />
+              {editFieldErrors.changeNote && (
+                <p className="mt-1 text-xs text-red-600">{editFieldErrors.changeNote}</p>
+              )}
+            </div>
           )}
 
           <div className="flex justify-end gap-2.5">
@@ -718,66 +866,134 @@ export function DocumentDetailPage() {
         </div>
       )}
 
-      {/* Modal Gắn cờ báo lỗi */}
-      {flagOpen && (
-        <div className="fixed inset-0 z-50 bg-ink/40 flex items-center justify-center p-4">
-          <div className="w-full max-w-md rounded-2xl bg-canvas border border-line shadow-xl overflow-hidden animate-pop-in">
-            <div className="px-5 py-4 border-b border-line flex items-center justify-between bg-sidebar/50">
-              <span className="font-semibold text-sm text-ink">Báo lỗi hoặc tài liệu hết hạn</span>
-              <button
-                type="button"
-                onClick={() => setFlagOpen(false)}
-                className="p-1 rounded-lg text-ink-muted hover:text-ink"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <form onSubmit={handleSubmitFlag} className="p-5 space-y-4">
-              <div>
-                <label className="block text-xs font-semibold text-ink mb-1">Loại phản ánh</label>
-                <select
-                  value={flagType}
-                  onChange={(e) => setFlagType(e.target.value as FlagType)}
-                  className="w-full px-3 py-2 rounded-xl border border-line text-sm"
-                >
-                  <option value="OUTDATED">Nội dung đã lỗi thời / hết hạn</option>
-                  <option value="CONFLICT">Mâu thuẫn với tài liệu khác</option>
-                  <option value="MISSING_INFO">Thiếu thông tin quan trọng</option>
-                  <option value="OTHER">Khác</option>
-                </select>
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-ink mb-1">
-                  Chi tiết cần rà soát <span className="text-red-500">*</span>
-                </label>
-                <textarea
-                  rows={4}
-                  value={flagReason}
-                  onChange={(e) => setFlagReason(e.target.value)}
-                  placeholder="Mô tả rõ đoạn nào đang sai hoặc cần cập nhật..."
-                  className="w-full px-3 py-2 rounded-xl border border-line text-sm"
-                />
-              </div>
-              <div className="flex justify-end gap-2">
+      {/* Modal Gắn cờ báo lỗi (Portal toàn màn hình, luôn căn giữa viewport) */}
+      {flagOpen &&
+        createPortal(
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="flag-modal-title"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) {
+                handleRequestCloseFlag();
+              }
+            }}
+            className="fixed inset-0 z-[100] bg-ink/50 backdrop-blur-[2px] flex items-center justify-center p-4 sm:p-6"
+          >
+            <div className="w-full max-w-xl rounded-2xl bg-canvas border border-line shadow-2xl overflow-hidden animate-pop-in">
+              <div className="px-6 py-4 border-b border-line flex items-center justify-between bg-sidebar/50">
+                <span id="flag-modal-title" className="font-semibold text-base text-ink">
+                  Báo lỗi hoặc tài liệu hết hạn
+                </span>
                 <button
                   type="button"
-                  onClick={() => setFlagOpen(false)}
-                  className="px-4 py-2 rounded-xl border border-line text-xs font-medium"
+                  onClick={handleRequestCloseFlag}
+                  aria-label="Đóng biểu mẫu báo lỗi"
+                  className="p-1.5 rounded-lg text-ink-muted hover:text-ink hover:bg-sidebar transition-colors"
                 >
-                  Đóng
-                </button>
-                <button
-                  type="submit"
-                  disabled={submittingFlag || !flagReason.trim()}
-                  className="px-4 py-2 rounded-xl bg-brand text-white text-xs font-semibold disabled:opacity-50"
-                >
-                  {submittingFlag ? "Đang gửi..." : "Gửi thông báo cho chủ tài liệu"}
+                  <X className="w-4 h-4" />
                 </button>
               </div>
-            </form>
-          </div>
-        </div>
-      )}
+              <form onSubmit={handleSubmitFlag} className="p-6 space-y-5">
+                <div>
+                  <label className="block text-xs font-semibold text-ink mb-1.5">Loại phản ánh</label>
+                  <select
+                    value={flagType}
+                    onChange={(e) => setFlagType(e.target.value as FlagType)}
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-line bg-canvas text-sm text-ink focus:outline-none focus:ring-2 focus:ring-brand/25 focus:border-brand"
+                  >
+                    <option value="OUTDATED">Nội dung đã lỗi thời / hết hạn</option>
+                    <option value="CONFLICT">Mâu thuẫn với tài liệu khác</option>
+                    <option value="MISSING_INFO">Thiếu thông tin quan trọng</option>
+                    <option value="OTHER">Khác</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-ink mb-1.5">
+                    Chi tiết cần rà soát <span className="text-red-500">*</span>
+                  </label>
+                  <textarea
+                    rows={6}
+                    value={flagReason}
+                    onChange={(e) => {
+                      setFlagReason(e.target.value);
+                      if (flagReasonError) setFlagReasonError(null);
+                    }}
+                    placeholder="Mô tả rõ đoạn nào đang sai hoặc cần cập nhật..."
+                    className={`w-full px-3.5 py-2.5 rounded-xl border bg-canvas text-sm text-ink focus:outline-none ${
+                      flagReasonError
+                        ? "border-red-400 focus:border-red-500"
+                        : "border-line focus:ring-2 focus:ring-brand/25 focus:border-brand"
+                    }`}
+                  />
+                  {flagReasonError && (
+                    <p className="mt-1 text-xs text-red-600">{flagReasonError}</p>
+                  )}
+                </div>
+                <div className="flex justify-end gap-2.5 pt-1">
+                  <button
+                    type="button"
+                    onClick={handleRequestCloseFlag}
+                    className="px-4 py-2.5 rounded-xl border border-line bg-canvas hover:bg-sidebar text-xs font-medium text-ink transition-colors"
+                  >
+                    Đóng
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={submittingFlag}
+                    className="px-5 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-semibold disabled:opacity-50 transition-colors"
+                  >
+                    {submittingFlag ? "Đang gửi..." : "Gửi thông báo cho chủ tài liệu"}
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            {flagDiscardConfirmOpen && (
+              <div
+                role="alertdialog"
+                aria-modal="true"
+                aria-labelledby="flag-discard-title"
+                onClick={(e) => {
+                  if (e.target === e.currentTarget) {
+                    setFlagDiscardConfirmOpen(false);
+                  }
+                }}
+                className="fixed inset-0 z-[110] bg-ink/50 flex items-center justify-center p-4"
+              >
+                <div className="w-full max-w-md rounded-2xl bg-canvas border border-line shadow-2xl overflow-hidden animate-pop-in">
+                  <div className="px-5 py-4 border-b border-line bg-sidebar/50">
+                    <h3 id="flag-discard-title" className="text-sm font-semibold text-ink">
+                      Xác nhận đóng biểu mẫu?
+                    </h3>
+                  </div>
+                  <div className="p-5 space-y-4">
+                    <p className="text-sm text-ink-muted leading-relaxed">
+                      Nội dung chi tiết cần rà soát bạn đã nhập sẽ bị mất nếu đóng biểu mẫu này.
+                    </p>
+                    <div className="flex justify-end gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setFlagDiscardConfirmOpen(false)}
+                        className="px-4 py-2 rounded-xl border border-line bg-canvas hover:bg-sidebar text-xs font-medium text-ink transition-colors"
+                      >
+                        Tiếp tục nhập
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleConfirmDiscardFlag}
+                        className="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-semibold transition-colors"
+                      >
+                        Bỏ nội dung & Đóng
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>,
+          document.body
+        )}
     </div>
   );
 }

@@ -19,6 +19,7 @@ import { useAuth } from "../../hooks/useAuth";
 import type { Department } from "../../types/org.types";
 import { formatDateVn } from "../../utils/format";
 import { ErrorBanner } from "../../components/common/ErrorBanner";
+import { SuccessBanner } from "../../components/common/SuccessBanner";
 import { LoadingState } from "../../components/common/LoadingState";
 import { EmptyState } from "../../components/common/EmptyState";
 
@@ -172,19 +173,7 @@ export function DepartmentsTab() {
         </button>
       </div>
 
-      {actionSuccess && (
-        <div className="animate-pop-in rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm text-emerald-800 flex items-center justify-between">
-          <span>{actionSuccess}</span>
-          <button
-            type="button"
-            onClick={() => setActionSuccess(null)}
-            className="text-emerald-700 hover:text-emerald-900 p-0.5 rounded"
-            aria-label="Đóng thông báo"
-          >
-            <X className="w-4 h-4" />
-          </button>
-        </div>
-      )}
+      <SuccessBanner message={actionSuccess} onDismiss={() => setActionSuccess(null)} />
 
       {pageError !== null && (
         <ErrorBanner error={pageError} onDismiss={() => setPageError(null)} />
