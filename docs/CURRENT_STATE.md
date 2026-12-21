@@ -1,6 +1,6 @@
 # Trạng thái Hiện tại & Bàn giao Phiên (Current State / Handoff)
 
-> **Cập nhật lần cuối:** `2026-12-19` · **Nhánh hiện tại:** `feat/KAN-33-hybrid-rag` · **CI/CD (`main`):** Xanh 100% (`004cd24`)
+> **Cập nhật lần cuối:** `2026-12-21` · **Nhánh hiện tại:** `feat/KAN-48-triage-proposal-quota` (từ `main` `c683ccc`) · **CI/CD (`main`):** Xanh 100% (Nhóm 4 `KAN-33` đã merge vào `main`)
 > *File duy nhất cần đọc kèm [AGENTS.md](../AGENTS.md) khi bắt đầu phiên mới hoặc chuyển giao sang Agent khác.*
 
 ---
@@ -16,8 +16,8 @@
 | **Nhóm 1: Hạ tầng, Context & Database** | `KAN-4` (`01. KAN-5` → `09. KAN-13`) | **DONE** | Backend Gradle + Flyway `V1..V3` + Testcontainers `pgvector`, Frontend Vite/Tailwind, Eval Harness, CI/CD xanh 4/4 |
 | **Nhóm 2: Auth, Tổ chức, PII, Audit & FE Login/Admin** | `KAN-14` (`10. KAN-15` → `19. KAN-56`) | **DONE (`main`)** | Đăng ký/đăng nhập JWT trên web, quản trị Phòng ban/User/PII/Audit Log + test `AT-01/03/04/10` |
 | **Nhóm 3: Lõi Wiki, Phiên bản, Smart Upload IDP & FE Workspace** | `KAN-22` (`20. KAN-23` → `31. KAN-53`) | **DONE (`main`)** | Đọc/soạn Wiki, upload IDP phát hiện tài liệu cũ + 2 lựa chọn, `v1.0/v2.0` trên web + test `AT-03/07/13` |
-| **Nhóm 4: Hybrid RAG, Tóm tắt/So sánh & FE Hỏi đáp AI** | `KAN-33` (`32. KAN-34` → `39. KAN-52`) | **DONE (`feat/KAN-33-hybrid-rag`)** | **Core Product Demo:** Hỏi đáp AI Split-View có citation `[1]..[n]`, tóm tắt & diff 2 phiên bản + Security RAG Harness |
-| **Nhóm 5: Auto-Triage, Change Proposal, Quota Mock & FE Dashboard** | `KAN-48` (`40. KAN-41` → `48. KAN-55`) | Pending | Scorecard 5 tiêu chí, duyệt Diff Proposal / `STALE`, Health Dashboard & Quota gói mock + test `AT-06/11/14` |
+| **Nhóm 4: Hybrid RAG, Tóm tắt/So sánh & FE Hỏi đáp AI** | `KAN-33` (`32. KAN-34` → `39. KAN-52`) | **DONE (`main`)** | **Core Product Demo:** Hỏi đáp AI Split-View có citation `[1]..[n]`, tóm tắt & diff 2 phiên bản + Security RAG Harness |
+| **Nhóm 5: Auto-Triage, Change Proposal, Quota Mock & FE Dashboard** | `KAN-48` (`40. KAN-41` → `48. KAN-55`) | **In Progress** | Scorecard 5 tiêu chí, duyệt Diff Proposal / `STALE`, Health Dashboard & Quota gói mock + test `AT-06/11/14` |
 | **Nhóm 6: AI Eval Harness, Review, Fixbug & Deployment** | `KAN-57` (`49. KAN-58` → `53. KAN-62`) | Pending | Eval dataset thật, E2E `AT-01..14`, Refactor & Live Demo |
 
 ---
@@ -85,5 +85,6 @@ Triển khai **Nhóm 4 (`KAN-33`: `32. KAN-34` → `39. KAN-52`)** trên nhánh 
 ---
 
 ### Sẵn sàng chuyển sang Nhóm 5 (`KAN-48`: Auto-Triage, Change Proposal, Quota Mock & FE Dashboard)
-- Nhóm 4 (`KAN-33`) đã hoàn tất 100% (`32. KAN-34` → `39. KAN-52`) trên nhánh `feat/KAN-33-hybrid-rag`.
-- Việc kế tiếp: Merge PR `feat/KAN-33-hybrid-rag` → `main`, tạo nhánh `feat/KAN-48-triage-proposal-quota` để triển khai `40. KAN-41` (`AutoTriageService` chấm Scorecard 5 tiêu chí & phân luồng 3 mức duyệt).
+Triển khai **Nhóm 5 (`KAN-48`: `40. KAN-41` → `48. KAN-55`)** trên nhánh `feat/KAN-48-triage-proposal-quota` (tách từ `main` `c683ccc`):
+1. ~~`40. KAN-41` `[AI]`~~ **[DONE trên `feat/KAN-48-triage-proposal-quota`]:** `AutoTriageService` chấm Scorecard 5 tiêu chí (`PII_SAFE`, `META_COMPLETE`, `NO_CONFLICT`, `IMPACT_LEVEL`, `STRUCT_CLEAR`) & phân luồng 3 mức duyệt (`AUTO_APPROVE`, `QUICK_REVIEW`, `STRICT_REVIEW`) + `AutoTriageServiceTest` (4).
+2. **Việc kế tiếp:** `41. KAN-42` `[AI]` — `ConflictDetectionService` (`check-impact`) phát hiện mâu thuẫn & sinh `Change Proposal`.
