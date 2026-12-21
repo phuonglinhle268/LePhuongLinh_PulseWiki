@@ -93,7 +93,7 @@
 - [x] `42. KAN-43` `[BE]` API duyệt Proposal (`approve`, `batch-approve`, `reject`, `recheck`) chống duyệt nền cũ `STALE`
 - [x] `43. KAN-44` `[BE]` `ReviewReminderJob`, API `verify`, `HealthDashboardController` & `notifications/gaps`
 - [x] `44. KAN-45` `[QA]` Test TDD cho Auto-Triage 3 mức & duyệt Proposal đồng thời/nền cũ (`AT-06`, `AT-14`)
-- [ ] `45. KAN-46` `[BE]` `QuotaGuardService` & API gói cước mock (`FREE / PRO / BUSINESS` theo GB/TB)
+- [x] `45. KAN-46` `[BE]` `QuotaGuardService` & API gói cước mock (`FREE / PRO / BUSINESS` theo GB/TB)
 - [ ] `46. KAN-47` `[QA]` Test TDD kiểm tra chặn vượt trần gói & phân quyền chuyển gói (`AT-11`)
 - [ ] `47. KAN-54` `[FE]` Dựng trang Duyệt Change Proposal & Auto-Triage (Diff Trước/Sau, Batch Approve, `STALE`, 1-Click Rollback)
 - [ ] `48. KAN-55` `[FE]` Dựng trang Health Dashboard (4 thẻ KPI, hàng đợi Knowledge Gap & Index Failed Retry)
