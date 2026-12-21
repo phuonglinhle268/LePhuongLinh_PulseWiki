@@ -91,7 +91,7 @@
 - [x] `40. KAN-41` `[AI]` `AutoTriageService` chấm Scorecard 5 tiêu chí & phân luồng 3 mức duyệt
 - [x] `41. KAN-42` `[AI]` `ConflictDetectionService` (`check-impact`) phát hiện mâu thuẫn & sinh `Change Proposal`
 - [x] `42. KAN-43` `[BE]` API duyệt Proposal (`approve`, `batch-approve`, `reject`, `recheck`) chống duyệt nền cũ `STALE`
-- [ ] `43. KAN-44` `[BE]` `ReviewReminderJob`, API `verify`, `HealthDashboardController` & `notifications/gaps`
+- [x] `43. KAN-44` `[BE]` `ReviewReminderJob`, API `verify`, `HealthDashboardController` & `notifications/gaps`
 - [ ] `44. KAN-45` `[QA]` Test TDD cho Auto-Triage 3 mức & duyệt Proposal đồng thời/nền cũ (`AT-06`, `AT-14`)
 - [ ] `45. KAN-46` `[BE]` `QuotaGuardService` & API gói cước mock (`FREE / PRO / BUSINESS` theo GB/TB)
 - [ ] `46. KAN-47` `[QA]` Test TDD kiểm tra chặn vượt trần gói & phân quyền chuyển gói (`AT-11`)
