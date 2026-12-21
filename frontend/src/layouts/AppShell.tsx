@@ -117,6 +117,7 @@ export function AppShell({ children }: AppShellProps) {
   const isDocumentsActive = location.pathname.startsWith("/documents");
   const isIdpActive = location.pathname.startsWith("/idp");
   const isRagActive = location.pathname.startsWith("/rag");
+  const isTriageActive = location.pathname.startsWith("/triage");
   const isAdminActive = location.pathname.startsWith("/admin");
 
   function handleLogout(notice?: string) {
@@ -211,6 +212,21 @@ export function AppShell({ children }: AppShellProps) {
             <span>Hỏi đáp AI</span>
           </span>
         </Link>
+
+        {canUploadSmartIdp && (
+          <Link
+            to="/triage"
+            onClick={() => setMobileMenuOpen(false)}
+            className={`flex items-center gap-2.5 px-3 py-2 rounded-xl transition-all duration-150 ${
+              isTriageActive
+                ? "bg-brand-soft text-brand font-semibold shadow-sm shadow-brand/5"
+                : "text-ink-muted hover:bg-canvas hover:text-ink"
+            }`}
+          >
+            <ShieldCheck className="w-4 h-4 shrink-0" />
+            <span>Duyệt đề xuất &amp; Triage</span>
+          </Link>
+        )}
 
         <div
           title="Tính năng đang được hoàn thiện và sẽ sớm ra mắt"

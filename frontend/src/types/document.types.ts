@@ -104,7 +104,7 @@ export interface UpdateDocumentPayload {
   securityLevel: SecurityLevel;
   aiIndexable: boolean;
   contentMarkdown: string;
-  expectedLockVersion: number;
+  lockVersion: number;
   tags?: string[];
   effectiveDate?: string | null;
   expiryDate?: string | null;
@@ -113,7 +113,7 @@ export interface UpdateDocumentPayload {
 
 export interface PublishNewVersionPayload {
   contentMarkdown: string;
-  expectedLockVersion: number;
+  lockVersion: number;
   changeNote?: string;
   publish: boolean;
 }

@@ -95,7 +95,7 @@
 - [x] `44. KAN-45` `[QA]` Test TDD cho Auto-Triage 3 mức & duyệt Proposal đồng thời/nền cũ (`AT-06`, `AT-14`)
 - [x] `45. KAN-46` `[BE]` `QuotaGuardService` & API gói cước mock (`FREE / PRO / BUSINESS` theo GB/TB)
 - [x] `46. KAN-47` `[QA]` Test TDD kiểm tra chặn vượt trần gói & phân quyền chuyển gói (`AT-11`)
-- [ ] `47. KAN-54` `[FE]` Dựng trang Duyệt Change Proposal & Auto-Triage (Diff Trước/Sau, Batch Approve, `STALE`, 1-Click Rollback)
+- [x] `47. KAN-54` `[FE]` Dựng trang Duyệt Change Proposal & Auto-Triage (Diff Trước/Sau, Batch Approve, `STALE`, 1-Click Rollback)
 - [ ] `48. KAN-55` `[FE]` Dựng trang Health Dashboard (4 thẻ KPI, hàng đợi Knowledge Gap & Index Failed Retry)
 
 ---
