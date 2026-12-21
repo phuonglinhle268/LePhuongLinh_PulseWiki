@@ -34,7 +34,7 @@ export function listDocuments(query: DocumentListQuery = {}): Promise<PagedRespo
   const params = new URLSearchParams();
   if (query.departmentId) params.set("departmentId", query.departmentId);
   if (query.status) params.set("status", query.status);
-  if (query.search && query.search.trim()) params.set("search", query.search.trim());
+  if (query.search && query.search.trim()) params.set("q", query.search.trim());
   params.set("page", String(query.page ?? 0));
   params.set("size", String(query.size ?? 20));
   return apiRequest<PagedResponse<DocumentSummary>>(`/documents?${params.toString()}`);

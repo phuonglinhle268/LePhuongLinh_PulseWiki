@@ -20,6 +20,7 @@ import { DocumentDetailPage } from "./pages/documents/DocumentDetailPage";
 import { SmartUploadPage } from "./pages/documents/SmartUploadPage";
 import { AskAiPage } from "./pages/rag/AskAiPage";
 import { ProposalsTriagePage } from "./pages/triage/ProposalsTriagePage";
+import { HealthDashboardPage } from "./pages/health/HealthDashboardPage";
 import type { Role } from "./types/auth.types";
 
 /** Bảo vệ các tuyến đường yêu cầu đã đăng nhập và (tùy chọn) đúng vai trò RBAC. */
@@ -137,6 +138,14 @@ export function App() {
             element={
               <ProtectedRoute allowedRoles={["COMPANY_ADMIN", "DOC_OWNER", "EDITOR"]}>
                 <ProposalsTriagePage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/health"
+            element={
+              <ProtectedRoute allowedRoles={["COMPANY_ADMIN", "DOC_OWNER"]}>
+                <HealthDashboardPage />
               </ProtectedRoute>
             }
           />

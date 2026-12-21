@@ -86,7 +86,7 @@
 
 ---
 
-### Nhóm 5 (`KAN-48`): Auto-Triage, Change Proposal, Quota Mock & FE Dashboard (`M6, M8`) — **[IN PROGRESS]** (`40.` → `48.`)
+### Nhóm 5 (`KAN-48`): Auto-Triage, Change Proposal, Quota Mock & FE Dashboard (`M6, M8`) — **[DONE]** (`40.` → `48.`)
 **Đầu ra kiểm chứng đầu-cuối:** Điểm nhấn quản trị chất lượng tri thức — chấm Scorecard 5 tiêu chí + phân luồng duyệt 3 mức (`AUTO_APPROVE / QUICK_REVIEW / STRICT_REVIEW`), phát hiện mâu thuẫn sinh `Change Proposal` chống nền cũ `STALE`, Health Dashboard (KPI + Knowledge Gaps + Retry Index), và Quota Guard cho 3 gói `FREE / PRO / BUSINESS` (nối hoàn thiện tab Bảng giá trong Admin).
 - [x] `40. KAN-41` `[AI]` `AutoTriageService` chấm Scorecard 5 tiêu chí & phân luồng 3 mức duyệt
 - [x] `41. KAN-42` `[AI]` `ConflictDetectionService` (`check-impact`) phát hiện mâu thuẫn & sinh `Change Proposal`
@@ -96,7 +96,7 @@
 - [x] `45. KAN-46` `[BE]` `QuotaGuardService` & API gói cước mock (`FREE / PRO / BUSINESS` theo GB/TB)
 - [x] `46. KAN-47` `[QA]` Test TDD kiểm tra chặn vượt trần gói & phân quyền chuyển gói (`AT-11`)
 - [x] `47. KAN-54` `[FE]` Dựng trang Duyệt Change Proposal & Auto-Triage (Diff Trước/Sau, Batch Approve, `STALE`, 1-Click Rollback)
-- [ ] `48. KAN-55` `[FE]` Dựng trang Health Dashboard (4 thẻ KPI, hàng đợi Knowledge Gap & Index Failed Retry)
+- [x] `48. KAN-55` `[FE]` Dựng trang Health Dashboard (4 thẻ KPI, hàng đợi Knowledge Gap & Index Failed Retry)
 
 ---
 

@@ -118,6 +118,7 @@ export function AppShell({ children }: AppShellProps) {
   const isIdpActive = location.pathname.startsWith("/idp");
   const isRagActive = location.pathname.startsWith("/rag");
   const isTriageActive = location.pathname.startsWith("/triage");
+  const isHealthActive = location.pathname.startsWith("/health");
   const isAdminActive = location.pathname.startsWith("/admin");
 
   function handleLogout(notice?: string) {
@@ -228,18 +229,20 @@ export function AppShell({ children }: AppShellProps) {
           </Link>
         )}
 
-        <div
-          title="Tính năng đang được hoàn thiện và sẽ sớm ra mắt"
-          className="flex items-center justify-between px-3 py-2 rounded-xl text-ink-muted/65 cursor-default select-none"
-        >
-          <span className="flex items-center gap-2.5">
+        {canAccessAdmin && (
+          <Link
+            to="/health"
+            onClick={() => setMobileMenuOpen(false)}
+            className={`flex items-center gap-2.5 px-3 py-2 rounded-xl transition-all duration-150 ${
+              isHealthActive
+                ? "bg-brand-soft text-brand font-semibold shadow-sm shadow-brand/5"
+                : "text-ink-muted hover:bg-canvas hover:text-ink"
+            }`}
+          >
             <Activity className="w-4 h-4 shrink-0" />
             <span>Sức khỏe tri thức</span>
-          </span>
-          <span className="text-[10px] px-1.5 py-0.5 rounded-md bg-surface-container text-ink-muted">
-            Sắp ra mắt
-          </span>
-        </div>
+          </Link>
+        )}
       </nav>
 
       {/* Cây Phòng ban cố định */}
