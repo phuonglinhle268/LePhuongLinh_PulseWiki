@@ -1,6 +1,6 @@
 # Trạng thái Hiện tại & Bàn giao Phiên (Current State / Handoff)
 
-> **Cập nhật lần cuối:** `2026-12-29` · **Nhánh hiện tại:** `feat/KAN-58-rag-eval-harness` · **CI/CD (`main`):** Xanh 100% (Nhóm 5 `KAN-48` đã merge vào `main`)
+> **Cập nhật lần cuối:** `2026-12-29` · **Nhánh hiện tại:** `feat/KAN-57-eval-review-deploy` · **CI/CD (`main`):** Xanh 100% (Nhóm 5 `KAN-48` đã merge vào `main`)
 > *File duy nhất cần đọc kèm [AGENTS.md](../AGENTS.md) khi bắt đầu phiên mới hoặc chuyển giao sang Agent khác.*
 
 ---
@@ -99,5 +99,5 @@ Triển khai **Nhóm 5 (`KAN-48`: `40. KAN-41` → `48. KAN-55`)** trên nhánh 
 ---
 
 ### Sẵn sàng chuyển sang Nhóm 6 (`KAN-57`: AI Eval Harness, Review, Fixbug & Deployment)
-1. ~~`49. KAN-58` `[AI]`~~ **[DONE trên `feat/KAN-58-rag-eval-harness`]:** Hoàn thiện bộ `eval/rag_eval_dataset.json` (18 câu tiếng Việt phủ `in_scope_citation`, `permission_isolation`, `knowledge_gap`, `prompt_injection_guardrail`), nâng cấp `eval/run_eval_harness.py` (`--auto-login`, `--delay`, kiểm tra `knowledgeGapId`, thống kê tỷ lệ trích dẫn & rò rỉ quyền), sửa lọc stopword tiếng Việt trong `HybridSearchRepository`, ghi nhận `Knowledge Gap` cả khi fallback FTS trong `RagService`, và sửa `ChunkingService.splitIntoSectionBlocks` cho tài liệu chỉ có dòng tiêu đề (`ChunkingServiceTest` 3/3, `HybridSearchRepositoryTest` 4/4, `RagServiceTest` 4/4, `--dry-run` PASS).
+1. ~~`49. KAN-58` `[AI]`~~ **[DONE trên `feat/KAN-57-eval-review-deploy`]:** Hoàn thiện bộ `eval/rag_eval_dataset.json` (18 câu tiếng Việt phủ `in_scope_citation`, `permission_isolation`, `knowledge_gap`, `prompt_injection_guardrail`), nâng cấp `eval/run_eval_harness.py` (`--auto-login`, `--delay`, kiểm tra `knowledgeGapId`, thống kê tỷ lệ trích dẫn & rò rỉ quyền), sửa lọc stopword tiếng Việt trong `HybridSearchRepository`, ghi nhận `Knowledge Gap` cả khi fallback FTS trong `RagService`, và sửa `ChunkingService.splitIntoSectionBlocks` cho tài liệu chỉ có dòng tiêu đề (`ChunkingServiceTest` 3/3, `HybridSearchRepositoryTest` 4/4, `RagServiceTest` 4/4, `--dry-run` PASS).
 2. **Việc kế tiếp:** `50. KAN-59` `[QA]` — Chạy kiểm thử E2E toàn bộ kịch bản P0 (`AT-01` → `AT-14`) & Fixbug.
