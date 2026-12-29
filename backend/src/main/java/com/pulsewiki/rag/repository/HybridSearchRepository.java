@@ -16,10 +16,12 @@ import java.sql.Array;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 /**
  * Kho truy vấn Hybrid Search (Full-Text Search {@code tsvector} + Semantic Vector {@code pgvector})
@@ -37,6 +39,15 @@ import java.util.UUID;
 public class HybridSearchRepository {
 
     public static final int DEFAULT_TOP_K = 20;
+
+    private static final Set<String> VIETNAMESE_STOPWORDS = Set.of(
+            "là", "gì", "của", "và", "các", "những", "trong", "tại", "về", "cho",
+            "khi", "nào", "bao", "nhiêu", "như", "thế", "có", "được", "không", "hay",
+            "hoặc", "với", "từ", "đến", "này", "đó", "hãy", "tôi", "mình", "bạn",
+            "ở", "đâu", "gồm", "mấy", "ạ", "nhé", "vậy", "nhỉ", "thì", "mà",
+            "để", "theo", "bị", "bởi", "đã", "đang", "sẽ", "cũng", "đều", "rất",
+            "quá", "lắm", "công", "ty", "vào", "ra", "nên", "cần", "phải", "nếu"
+    );
 
     /**
      * Mệnh đề {@code WHERE} dùng chung tuyệt đối cho cả FTS và pgvector ({@code BR-M4-01}).
@@ -156,8 +167,9 @@ public class HybridSearchRepository {
             return List.of();
         }
 
+        String sanitizedQuery = stripStopwords(queryText);
         MapSqlParameterSource params = buildCommonParams(context, filter, limit)
-                .addValue("queryText", queryText.trim());
+                .addValue("queryText", sanitizedQuery);
 
         List<HybridSearchCandidate> raw = jdbcTemplate.query(FTS_SQL, params, candidateRowMapper());
         return assignRanks(raw);
@@ -182,6 +194,15 @@ public class HybridSearchRepository {
 
         List<HybridSearchCandidate> raw = jdbcTemplate.query(VECTOR_SQL, params, candidateRowMapper());
         return assignRanks(raw);
+    }
+
+    private static String stripStopwords(String raw) {
+        String trimmed = raw.trim();
+        String filtered = Arrays.stream(trimmed.split("[\\s\\p{Punct}]+"))
+                .map(t -> t.toLowerCase(Locale.ROOT))
+                .filter(t -> !t.isBlank() && !VIETNAMESE_STOPWORDS.contains(t))
+                .collect(Collectors.joining(" "));
+        return filtered.isBlank() ? trimmed : filtered;
     }
 
     private MapSqlParameterSource buildCommonParams(

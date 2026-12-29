@@ -60,7 +60,11 @@ public class ChunkingService {
                 activeSection = block.sectionTitle();
                 String body = block.body().trim();
                 if (body.isEmpty()) {
-                    continue;
+                    if (activeSection != null && !activeSection.isBlank()) {
+                        body = activeSection;
+                    } else {
+                        continue;
+                    }
                 }
 
                 List<String> slices = splitWithOverlap(body, safeMaxChars, safeOverlap);
@@ -102,6 +106,8 @@ public class ChunkingService {
 
         if (!currentBody.toString().isBlank()) {
             blocks.add(new SectionBlock(currentSection, currentBody.toString()));
+        } else if (blocks.isEmpty() && currentSection != null && !currentSection.isBlank()) {
+            blocks.add(new SectionBlock(currentSection, currentSection));
         }
         return blocks;
     }

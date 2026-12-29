@@ -1,6 +1,6 @@
 # Trạng thái Hiện tại & Bàn giao Phiên (Current State / Handoff)
 
-> **Cập nhật lần cuối:** `2026-12-21` · **Nhánh hiện tại:** `feat/KAN-48-triage-proposal-quota` (từ `main` `c683ccc`) · **CI/CD (`main`):** Xanh 100% (Nhóm 4 `KAN-33` đã merge vào `main`)
+> **Cập nhật lần cuối:** `2026-12-29` · **Nhánh hiện tại:** `feat/KAN-58-rag-eval-harness` · **CI/CD (`main`):** Xanh 100% (Nhóm 5 `KAN-48` đã merge vào `main`)
 > *File duy nhất cần đọc kèm [AGENTS.md](../AGENTS.md) khi bắt đầu phiên mới hoặc chuyển giao sang Agent khác.*
 
 ---
@@ -17,8 +17,8 @@
 | **Nhóm 2: Auth, Tổ chức, PII, Audit & FE Login/Admin** | `KAN-14` (`10. KAN-15` → `19. KAN-56`) | **DONE (`main`)** | Đăng ký/đăng nhập JWT trên web, quản trị Phòng ban/User/PII/Audit Log + test `AT-01/03/04/10` |
 | **Nhóm 3: Lõi Wiki, Phiên bản, Smart Upload IDP & FE Workspace** | `KAN-22` (`20. KAN-23` → `31. KAN-53`) | **DONE (`main`)** | Đọc/soạn Wiki, upload IDP phát hiện tài liệu cũ + 2 lựa chọn, `v1.0/v2.0` trên web + test `AT-03/07/13` |
 | **Nhóm 4: Hybrid RAG, Tóm tắt/So sánh & FE Hỏi đáp AI** | `KAN-33` (`32. KAN-34` → `39. KAN-52`) | **DONE (`main`)** | **Core Product Demo:** Hỏi đáp AI Split-View có citation `[1]..[n]`, tóm tắt & diff 2 phiên bản + Security RAG Harness |
-| **Nhóm 5: Auto-Triage, Change Proposal, Quota Mock & FE Dashboard** | `KAN-48` (`40. KAN-41` → `48. KAN-55`) | **DONE (`feat/KAN-48-triage-proposal-quota`)** | Scorecard 5 tiêu chí, duyệt Diff Proposal / `STALE`, Health Dashboard & Quota gói mock + test `AT-06/11/14` |
-| **Nhóm 6: AI Eval Harness, Review, Fixbug & Deployment** | `KAN-57` (`49. KAN-58` → `53. KAN-62`) | Pending | Eval dataset thật, E2E `AT-01..14`, Refactor & Live Demo |
+| **Nhóm 5: Auto-Triage, Change Proposal, Quota Mock & FE Dashboard** | `KAN-48` (`40. KAN-41` → `48. KAN-55`) | **DONE (`main`)** | Scorecard 5 tiêu chí, duyệt Diff Proposal / `STALE`, Health Dashboard & Quota gói mock + test `AT-06/11/14` |
+| **Nhóm 6: AI Eval Harness, Review, Fixbug & Deployment** | `KAN-57` (`49. KAN-58` → `53. KAN-62`) | **In Progress** | Eval dataset thật, E2E `AT-01..14`, Refactor & Live Demo |
 
 ---
 
@@ -99,4 +99,5 @@ Triển khai **Nhóm 5 (`KAN-48`: `40. KAN-41` → `48. KAN-55`)** trên nhánh 
 ---
 
 ### Sẵn sàng chuyển sang Nhóm 6 (`KAN-57`: AI Eval Harness, Review, Fixbug & Deployment)
-1. **Việc kế tiếp:** Merge `feat/KAN-48-triage-proposal-quota` vào `main` (hoặc tạo nhánh mới từ `main` sau khi merge) và triển khai `49. KAN-58` `[AI]` — Hoàn thiện bộ `eval/rag_eval_dataset.json` (15–20 câu tiếng Việt) & chạy `eval/run_eval_harness.py` trên API thật.
+1. ~~`49. KAN-58` `[AI]`~~ **[DONE trên `feat/KAN-58-rag-eval-harness`]:** Hoàn thiện bộ `eval/rag_eval_dataset.json` (18 câu tiếng Việt phủ `in_scope_citation`, `permission_isolation`, `knowledge_gap`, `prompt_injection_guardrail`), nâng cấp `eval/run_eval_harness.py` (`--auto-login`, `--delay`, kiểm tra `knowledgeGapId`, thống kê tỷ lệ trích dẫn & rò rỉ quyền), sửa lọc stopword tiếng Việt trong `HybridSearchRepository`, ghi nhận `Knowledge Gap` cả khi fallback FTS trong `RagService`, và sửa `ChunkingService.splitIntoSectionBlocks` cho tài liệu chỉ có dòng tiêu đề (`ChunkingServiceTest` 3/3, `HybridSearchRepositoryTest` 4/4, `RagServiceTest` 4/4, `--dry-run` PASS).
+2. **Việc kế tiếp:** `50. KAN-59` `[QA]` — Chạy kiểm thử E2E toàn bộ kịch bản P0 (`AT-01` → `AT-14`) & Fixbug.

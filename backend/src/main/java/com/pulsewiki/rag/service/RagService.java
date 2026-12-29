@@ -99,11 +99,11 @@ public class RagService {
 
         // 2. Kiểm tra hạn mức AI của tổ chức (hết hạn mức → fallback FTS thay vì lỗi 429 trắng)
         if (isAiQuotaExhausted(context.orgId())) {
-            return buildFtsFallbackResponse(context, ftsCandidates, "QUOTA_EXHAUSTED");
+            return buildFtsFallbackResponse(context, request.departmentId(), question, null, ftsCandidates, "QUOTA_EXHAUSTED");
         }
 
         // 3. Vector search + RRF + Rerank (suy giảm êm về FTS nếu AI Embedding / Rerank lỗi)
-        float[] queryEmbedding;
+        float[] queryEmbedding = null;
         List<RerankedCandidate> reranked;
         try {
             queryEmbedding = geminiClient.embedQuery(question);
@@ -129,12 +129,12 @@ public class RagService {
             );
         } catch (ApiException ex) {
             if ("AI_SERVICE_UNAVAILABLE".equals(ex.getErrorCode())) {
-                return buildFtsFallbackResponse(context, ftsCandidates, "AI_RETRIEVAL_UNAVAILABLE");
+                return buildFtsFallbackResponse(context, request.departmentId(), question, queryEmbedding, ftsCandidates, "AI_RETRIEVAL_UNAVAILABLE");
             }
             throw ex;
         } catch (Exception ex) {
             log.warn("Lỗi truy xuất AI RAG ({}), chuyển sang fallback FTS.", ex.getClass().getSimpleName());
-            return buildFtsFallbackResponse(context, ftsCandidates, "AI_RETRIEVAL_ERROR");
+            return buildFtsFallbackResponse(context, request.departmentId(), question, queryEmbedding, ftsCandidates, "AI_RETRIEVAL_ERROR");
         }
 
         // 4. Không có đoạn trích nào đạt ngưỡng tin cậy 0.45 → ghi nhận/gom nhóm Knowledge Gap, không bịa
@@ -157,7 +157,7 @@ public class RagService {
             rawAnswer = geminiClient.generateRagAnswer(question, wrappedContexts);
         } catch (ApiException ex) {
             if ("AI_SERVICE_UNAVAILABLE".equals(ex.getErrorCode())) {
-                return buildFtsFallbackResponse(context, ftsCandidates, "AI_GENERATION_UNAVAILABLE");
+                return buildFtsFallbackResponse(context, request.departmentId(), question, queryEmbedding, ftsCandidates, "AI_GENERATION_UNAVAILABLE");
             }
             throw ex;
         }
@@ -203,6 +203,9 @@ public class RagService {
 
     private RagAskResponse buildFtsFallbackResponse(
             RagPermissionContext context,
+            UUID requestedDepartmentId,
+            String question,
+            float[] queryEmbedding,
             List<HybridSearchCandidate> ftsCandidates,
             String reason
     ) {
@@ -213,6 +216,16 @@ public class RagService {
         List<RagCitationResponse> citations = new ArrayList<>(topFts.size());
         for (int i = 0; i < topFts.size(); i++) {
             citations.add(toCitation(i + 1, topFts.get(i), topFts.get(i).score()));
+        }
+
+        UUID gapId = null;
+        if (topFts.isEmpty()) {
+            gapId = knowledgeGapService.recordOrMergeGap(
+                    context,
+                    requestedDepartmentId,
+                    question,
+                    queryEmbedding
+            );
         }
 
         String message = topFts.isEmpty()
@@ -231,7 +244,7 @@ public class RagService {
                 message,
                 citations,
                 "FTS",
-                null,
+                gapId,
                 !topFts.isEmpty()
         );
     }
