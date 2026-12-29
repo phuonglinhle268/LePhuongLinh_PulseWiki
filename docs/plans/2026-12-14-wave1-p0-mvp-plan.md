@@ -100,10 +100,10 @@
 
 ---
 
-### Nhóm 6 (`KAN-57`): AI Eval Harness, Review, Fixbug & Deployment (`49.` → `53.`) — **[IN PROGRESS]**
-**Đầu ra kiểm chứng:** Đánh giá AI tự động đạt 0% rò rỉ quyền & `>= 90%` trích dẫn đúng, pass trọn bộ `AT-01..AT-14`, refactor sạch sẽ và chạy Live Demo trên Internet.
+### Nhóm 6 (`KAN-57`): AI Eval Harness, Review, Fixbug & Deployment (`49.` → `53.`) — **[PHẦN TÍNH NĂNG DONE — 3 TASK RELEASE DỜI SANG CUỐI WAVE 2]**
+**Ghi chú:** `49. KAN-58` và `50. KAN-59` đã hoàn tất trên `main`. Ba task đóng gói/phát hành cuối (`KAN-60 → KAN-62`) được dời sang **Chặng Release Cuối (`11/01 → 13/01/2027`)** ngay sau khi hoàn tất [Wave 2 Plan](2026-12-29-wave2-p1-completion-plan.md).
 - [x] `49. KAN-58` `[AI]` Hoàn thiện bộ `eval/rag_eval_dataset.json` (15–20 câu tiếng Việt) & chạy `eval/run_eval_harness.py` trên API thật
 - [x] `50. KAN-59` `[QA]` Chạy kiểm thử E2E toàn bộ kịch bản P0 (`AT-01` → `AT-14`) & Fixbug
-- [ ] `51. KAN-60` `[BE][FE]` Review & Refactor tổng thể codebase (bảo mật, log sạch PII, tối ưu)
-- [ ] `52. KAN-61` `[DevOps]` Hoàn thiện `backend/Dockerfile` & `.github/workflows/deploy.yml` triển khai Live
-- [ ] `53. KAN-62` `[DevOps]` Kiểm thử bản Live Demo & hoàn thiện `README.md` hướng dẫn chạy/demo
+- [ ] `51. KAN-60` `[BE][FE]` Review & Refactor tổng thể codebase (bảo mật, log sạch PII, tối ưu) *(Dời sang Release Cuối sau Wave 2)*
+- [ ] `52. KAN-61` `[DevOps]` Hoàn thiện `backend/Dockerfile` & `.github/workflows/deploy.yml` triển khai Live *(Dời sang Release Cuối sau Wave 2)*
+- [ ] `53. KAN-62` `[DevOps]` Kiểm thử bản Live Demo & hoàn thiện `README.md` hướng dẫn chạy/demo *(Dời sang Release Cuối sau Wave 2)*
