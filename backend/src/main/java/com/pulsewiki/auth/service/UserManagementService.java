@@ -2,7 +2,9 @@ package com.pulsewiki.auth.service;
 
 import com.pulsewiki.audit.service.AuditEventService;
 import com.pulsewiki.auth.dto.request.CreateUserRequest;
+import com.pulsewiki.auth.dto.request.OffboardUserRequest;
 import com.pulsewiki.auth.dto.request.UpdateUserRequest;
+import com.pulsewiki.auth.dto.response.OffboardUserResponse;
 import com.pulsewiki.auth.dto.response.UserMemberResponse;
 import com.pulsewiki.auth.model.entity.DepartmentEntity;
 import com.pulsewiki.auth.model.entity.UserEntity;
@@ -178,9 +180,10 @@ public class UserManagementService {
             securityChanged = true;
         }
 
+        long reassignedDocumentCount = 0L;
         boolean deactivating = target.getStatus() != UserStatus.DEACTIVATED && newStatus == UserStatus.DEACTIVATED;
         if (deactivating) {
-            handleOffboardingDocuments(orgId, target, request.reassignOwnerId());
+            reassignedDocumentCount = handleOffboardingDocuments(orgId, target, request.resolvedHandoverUserId());
             userRepository.deleteUserDocumentAcls(target.getId());
             target.setStatus(UserStatus.DEACTIVATED);
             securityChanged = true;
@@ -203,7 +206,8 @@ public class UserManagementService {
                     Map.of(
                             "role", target.getRole().name(),
                             "status", target.getStatus().name(),
-                            "tokenVersion", target.getTokenVersion()
+                            "tokenVersion", target.getTokenVersion(),
+                            "reassignedDocumentCount", reassignedDocumentCount
                     )
             );
         }
@@ -212,16 +216,80 @@ public class UserManagementService {
         return toResponse(target, currentDepts);
     }
 
-    private void handleOffboardingDocuments(UUID orgId, UserEntity target, UUID reassignOwnerId) {
+    /**
+     * Vô hiệu hóa nhân sự (Offboarding) và bàn giao hàng loạt tài liệu đang sở hữu (KAN-166 / UC-03).
+     */
+    @Transactional
+    public OffboardUserResponse offboardUser(
+            UserPrincipal principal,
+            UUID targetUserId,
+            OffboardUserRequest request
+    ) {
+        UUID orgId = requireOrgId(principal);
+        UserEntity target = userRepository.findByIdAndOrgId(targetUserId, orgId)
+                .orElseThrow(() -> new ApiException(
+                        HttpStatus.NOT_FOUND,
+                        "RESOURCE_NOT_FOUND",
+                        "Không tìm thấy nhân sự trong công ty."
+                ));
+
+        if (target.getStatus() == UserStatus.DEACTIVATED) {
+            throw new ApiException(
+                    HttpStatus.CONFLICT,
+                    "RESOURCE_CONFLICT",
+                    "Nhân sự này đã bị vô hiệu hóa trước đó."
+            );
+        }
+
+        if (target.getRole() == Role.COMPANY_ADMIN && target.getStatus() == UserStatus.ACTIVE) {
+            long activeAdmins = userRepository.countByOrgIdAndRoleAndStatus(orgId, Role.COMPANY_ADMIN, UserStatus.ACTIVE);
+            if (activeAdmins <= 1) {
+                throw new ApiException(
+                        HttpStatus.BAD_REQUEST,
+                        "BAD_REQUEST",
+                        "Không thể vô hiệu hóa Quản trị viên công ty hoạt động duy nhất."
+                );
+            }
+        }
+
+        UUID handoverToUserId = request == null ? null : request.handoverToUserId();
+        long reassignedCount = handleOffboardingDocuments(orgId, target, handoverToUserId);
+        userRepository.deleteUserDocumentAcls(target.getId());
+        target.setStatus(UserStatus.DEACTIVATED);
+        target.setTokenVersion(target.getTokenVersion() + 1);
+        target = userRepository.save(target);
+
+        auditEventService.record(
+                orgId,
+                principal.userId(),
+                "DEACTIVATE_USER",
+                "USER",
+                target.getId(),
+                Map.of(
+                        "role", target.getRole().name(),
+                        "status", target.getStatus().name(),
+                        "tokenVersion", target.getTokenVersion(),
+                        "reassignedDocumentCount", reassignedCount
+                )
+        );
+
+        List<UUID> currentDepts = userRepository.findDepartmentIdsByUserId(target.getId());
+        String msg = reassignedCount > 0
+                ? "Đã vô hiệu hóa nhân sự và bàn giao " + reassignedCount + " tài liệu thành công."
+                : "Đã vô hiệu hóa nhân sự thành công.";
+        return new OffboardUserResponse(toResponse(target, currentDepts), reassignedCount, msg);
+    }
+
+    private long handleOffboardingDocuments(UUID orgId, UserEntity target, UUID reassignOwnerId) {
         long ownedDocs = userRepository.countActiveOwnedDocuments(orgId, target.getId());
         if (ownedDocs <= 0) {
-            return;
+            return 0L;
         }
         if (reassignOwnerId == null) {
             throw new ApiException(
                     HttpStatus.BAD_REQUEST,
                     "BAD_REQUEST",
-                    "Nhân sự đang sở hữu tài liệu. Vui lòng chỉ định người nhận bàn giao (reassignOwnerId) trước khi vô hiệu hóa.",
+                    "Nhân sự đang sở hữu tài liệu. Vui lòng chỉ định người nhận bàn giao trước khi vô hiệu hóa.",
                     Map.of("ownedDocumentCount", ownedDocs)
             );
         }
@@ -246,7 +314,7 @@ public class UserManagementService {
                     "Người nhận bàn giao phải đang hoạt động và có vai trò COMPANY_ADMIN hoặc DOC_OWNER."
             );
         }
-        userRepository.reassignOwnedDocuments(orgId, target.getId(), newOwner.getId());
+        return userRepository.reassignOwnedDocuments(orgId, target.getId(), newOwner.getId());
     }
 
     private void ensureMemberQuotaAvailable(UUID orgId) {
@@ -291,6 +359,9 @@ public class UserManagementService {
     }
 
     private UserMemberResponse toResponse(UserEntity u, List<UUID> departmentIds) {
+        long ownedDocumentCount = u.getOrgId() == null
+                ? 0L
+                : userRepository.countActiveOwnedDocuments(u.getOrgId(), u.getId());
         return new UserMemberResponse(
                 u.getId(),
                 u.getOrgId(),
@@ -299,7 +370,8 @@ public class UserManagementService {
                 u.getRole(),
                 u.getStatus(),
                 departmentIds,
-                u.getCreatedAt()
+                u.getCreatedAt(),
+                ownedDocumentCount
         );
     }
 }

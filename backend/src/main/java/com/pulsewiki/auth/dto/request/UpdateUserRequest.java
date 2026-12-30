@@ -11,6 +11,19 @@ public record UpdateUserRequest(
         Role role,
         List<@NotNull(message = "ID phòng ban không được để trống") UUID> departmentIds,
         UserStatus status,
-        UUID reassignOwnerId
+        UUID reassignOwnerId,
+        UUID handoverToUserId
 ) {
+    public UpdateUserRequest(
+            Role role,
+            List<UUID> departmentIds,
+            UserStatus status,
+            UUID reassignOwnerId
+    ) {
+        this(role, departmentIds, status, reassignOwnerId, null);
+    }
+
+    public UUID resolvedHandoverUserId() {
+        return handoverToUserId != null ? handoverToUserId : reassignOwnerId;
+    }
 }
