@@ -41,20 +41,20 @@
 ### Nhóm 7 (`KAN-157` — Ưu tiên 1): Khép kín Tính năng Đang dở & Hồ sơ Cá nhân (`29/12 → 31/12/2026`)
 **Mục tiêu đầu-cuối:** Xóa bỏ toàn bộ chỗ đang mock/thiếu giao diện dù Backend đã có, đồng thời cho phép mọi vai trò tự quản lý hồ sơ cá nhân.
 
-- [ ] `54. KAN-161` `[BE]` **API Hồ sơ Cá nhân & Thu hồi phiên (`ProfileController`):**
+- [x] `54. KAN-161` `[BE]` **API Hồ sơ Cá nhân & Thu hồi phiên (`ProfileController`):**
   - `GET /api/v1/profile` & `PUT /api/v1/profile`: cập nhật `fullName` (và thông tin hiển thị cá nhân an toàn, không cho tự sửa `role` / `orgId` / `departmentId`).
   - `POST /api/v1/profile/revoke-sessions`: tăng `token_version + 1` để đăng xuất mọi thiết bị khác (`BR-CONS-04`).
   - Unit & Integration test kiểm tra không thể leo thang quyền qua `PUT /api/v1/profile`.
-- [ ] `55. KAN-162` `[FE]` **Trang Hồ sơ Cá nhân (`/profile`) cho tất cả 5 vai trò:**
+- [x] `55. KAN-162` `[FE]` **Trang Hồ sơ Cá nhân (`/profile`) cho tất cả 5 vai trò:**
   - Tạo `ProfilePage.tsx`, `profile.api.ts`, gắn link trên menu tài khoản của `AppShell`.
   - Cho phép xem thông tin tổ chức/phòng ban/vai trò, sửa họ tên, mở modal Đổi mật khẩu, và nút "Đăng xuất khỏi tất cả thiết bị khác".
-- [ ] `56. KAN-163` `[FE]` **Nối thật Tab Gói cước & Hạn mức (`BillingTab.tsx` thay thế `BillingMockTab.tsx`):**
+- [x] `56. KAN-163` `[FE]` **Nối thật Tab Gói cước & Hạn mức (`BillingTab.tsx` thay thế `BillingMockTab.tsx`):**
   - Tạo `billing.api.ts` & `billing.types.ts` nối với `GET /api/v1/billing/{plans,subscription,usage}` và `POST /api/v1/billing/upgrade`.
   - Hiển thị thanh tiến độ mức sử dụng thực tế (Thành viên, Phòng ban, Tài liệu, Dung lượng GB, Lượt AI) và cho phép `COMPANY_ADMIN` chuyển/nâng gói trực tiếp kèm `ToastPortal`.
-- [ ] `57. KAN-164` `[FE]` **Nối thật Chuông Thông báo trên `AppShell` (`NotificationController`):**
+- [x] `57. KAN-164` `[FE]` **Nối thật Chuông Thông báo trên `AppShell` (`NotificationController`):**
   - Tạo `notification.api.ts` nối `GET /api/v1/notifications` và `POST /api/v1/notifications/{id}/read`.
   - Hiển thị badge số thông báo chưa đọc, popover danh sách thông báo (tài liệu bị `flag`, `CONFLICT`, nhắc rà soát `NEEDS_REVIEW`), bấm vào tự đánh dấu đã đọc và điều hướng thẳng tới tài liệu/proposal liên quan.
-- [ ] `58. KAN-165` `[BE][FE]` **Hoàn thiện Quản lý Chia sẻ ACL (`document_acl`) trên Chi tiết Tài liệu (`UC-05`):**
+- [x] `58. KAN-165` `[BE][FE]` **Hoàn thiện Quản lý Chia sẻ ACL (`document_acl`) trên Chi tiết Tài liệu (`UC-05`):**
   - Kiểm tra & mở rộng `PUT /api/v1/documents/{id}/acl` (nếu cần hỗ trợ đồng thời danh sách `userIds` và `departmentIds` chia sẻ thêm cho tài liệu `RESTRICTED` / `DEPARTMENT`).
   - Dựng modal/panel **Quản lý Quyền truy cập (ACL)** trên `DocumentDetailPage.tsx` cho `Doc Owner` / `Company Admin`, kèm test kiểm tra `Viewer` được cấp ACL đọc được và bị chặn khi thu hồi.
 
