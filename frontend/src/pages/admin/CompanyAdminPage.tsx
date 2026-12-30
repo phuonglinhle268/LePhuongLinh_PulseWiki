@@ -19,7 +19,7 @@ import { DepartmentsTab } from "./DepartmentsTab";
 import { UsersTab } from "./UsersTab";
 import { PiiPolicyTab } from "./PiiPolicyTab";
 import { AuditLogsTab } from "./AuditLogsTab";
-import { BillingMockTab } from "./BillingMockTab";
+import { BillingTab } from "./BillingTab";
 
 type AdminTabKey = "departments" | "users" | "pii" | "audit" | "billing";
 
@@ -134,7 +134,7 @@ export function CompanyAdminPage() {
         {activeTab === "users" && isCompanyAdmin && <UsersTab />}
         {activeTab === "pii" && <PiiPolicyTab />}
         {activeTab === "audit" && <AuditLogsTab />}
-        {activeTab === "billing" && isCompanyAdmin && <BillingMockTab />}
+        {activeTab === "billing" && isCompanyAdmin && <BillingTab />}
       </div>
     </div>
   );
