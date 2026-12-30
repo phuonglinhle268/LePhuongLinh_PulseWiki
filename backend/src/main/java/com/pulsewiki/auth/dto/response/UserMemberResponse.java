@@ -15,6 +15,19 @@ public record UserMemberResponse(
         Role role,
         UserStatus status,
         List<UUID> departmentIds,
-        Instant createdAt
+        Instant createdAt,
+        long ownedDocumentCount
 ) {
+    public UserMemberResponse(
+            UUID id,
+            UUID orgId,
+            String email,
+            String fullName,
+            Role role,
+            UserStatus status,
+            List<UUID> departmentIds,
+            Instant createdAt
+    ) {
+        this(id, orgId, email, fullName, role, status, departmentIds, createdAt, 0L);
+    }
 }

@@ -1,7 +1,9 @@
 package com.pulsewiki.auth.controller;
 
 import com.pulsewiki.auth.dto.request.CreateUserRequest;
+import com.pulsewiki.auth.dto.request.OffboardUserRequest;
 import com.pulsewiki.auth.dto.request.UpdateUserRequest;
+import com.pulsewiki.auth.dto.response.OffboardUserResponse;
 import com.pulsewiki.auth.dto.response.UserMemberResponse;
 import com.pulsewiki.auth.security.UserPrincipal;
 import com.pulsewiki.auth.service.UserManagementService;
@@ -53,5 +55,17 @@ public class UserManagementController {
             @Valid @RequestBody UpdateUserRequest request
     ) {
         return ResponseEntity.ok(userManagementService.updateUser(principal, id, request));
+    }
+
+    /**
+     * Vô hiệu hóa nhân sự (Offboarding) và bàn giao hàng loạt tài liệu sang người nhận hợp lệ (KAN-166 / UC-03).
+     */
+    @PostMapping("/{id}/offboard")
+    public ResponseEntity<OffboardUserResponse> offboard(
+            @AuthenticationPrincipal UserPrincipal principal,
+            @PathVariable UUID id,
+            @RequestBody(required = false) OffboardUserRequest request
+    ) {
+        return ResponseEntity.ok(userManagementService.offboardUser(principal, id, request));
     }
 }
