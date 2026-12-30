@@ -12,29 +12,46 @@ import com.pulsewiki.auth.repository.OrganizationRepository;
 import com.pulsewiki.auth.repository.UserRepository;
 import com.pulsewiki.auth.security.UserPrincipal;
 import com.pulsewiki.common.exception.ApiException;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.StandardOpenOption;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
+import java.util.regex.Pattern;
 
 /**
  * Dịch vụ quản lý Hồ sơ Cá nhân và Thu hồi phiên đăng nhập cho mọi vai trò (KAN-161).
  *
  * <p>Quy tắc bảo mật:
  * - Luôn đọc định danh người dùng từ {@link UserPrincipal} trong {@code SecurityContext} (BR-SEC-01).
- * - Chỉ cho phép cập nhật {@code fullName}; không bao giờ cho phép tự sửa {@code role}, {@code orgId}, {@code status} hay phòng ban.
+ * - Chỉ cho phép cập nhật {@code fullName} và {@code avatarUrl}; không cho phép tự sửa {@code role}, {@code orgId}, {@code status} hay phòng ban.
+ * - Kiểm tra Magic Bytes ảnh đại diện (PNG/JPEG/WEBP, tối đa 2MB), lưu bằng UUID key và chống Path Traversal (Quy tắc bất biến #8).
  * - Ghi nhận Audit Log sạch PII (UC-20) khi cập nhật hồ sơ hoặc thu hồi phiên (BR-CONS-04).
  */
 @Service
 public class ProfileService {
 
+    public static final long MAX_AVATAR_SIZE_BYTES = 2L * 1024L * 1024L;
+    private static final Pattern SAFE_AVATAR_FILENAME =
+            Pattern.compile("^[a-f0-9-]+\\.(png|jpg|webp)$");
+
     private final UserRepository userRepository;
     private final OrganizationRepository organizationRepository;
     private final DepartmentRepository departmentRepository;
     private final AuditEventService auditEventService;
+    private final Path avatarRootDir;
 
     public ProfileService(
             UserRepository userRepository,
@@ -42,10 +59,23 @@ public class ProfileService {
             DepartmentRepository departmentRepository,
             AuditEventService auditEventService
     ) {
+        this(userRepository, organizationRepository, departmentRepository, auditEventService, "./storage");
+    }
+
+    @Autowired
+    public ProfileService(
+            UserRepository userRepository,
+            OrganizationRepository organizationRepository,
+            DepartmentRepository departmentRepository,
+            AuditEventService auditEventService,
+            @Value("${pulsewiki.storage.local-dir:./storage}") String storageLocalDir
+    ) {
         this.userRepository = userRepository;
         this.organizationRepository = organizationRepository;
         this.departmentRepository = departmentRepository;
         this.auditEventService = auditEventService;
+        String base = (storageLocalDir == null || storageLocalDir.isBlank()) ? "./storage" : storageLocalDir;
+        this.avatarRootDir = Paths.get(base).toAbsolutePath().normalize().resolve("avatars");
     }
 
     /**
@@ -58,7 +88,7 @@ public class ProfileService {
     }
 
     /**
-     * Cập nhật họ tên hiển thị của chính người dùng đang đăng nhập.
+     * Cập nhật họ tên hiển thị và đường dẫn ảnh đại diện (tùy chọn) của người dùng đang đăng nhập.
      */
     @Transactional
     public ProfileResponse updateProfile(UserPrincipal principal, UpdateProfileRequest request) {
@@ -75,7 +105,16 @@ public class ProfileService {
             );
         }
 
+        List<String> updatedFields = new ArrayList<>();
+        updatedFields.add("fullName");
         user.setFullName(normalizedFullName);
+
+        if (request.avatarUrl() != null) {
+            String normalizedAvatar = normalizeAndValidateAvatarUrl(request.avatarUrl());
+            user.setAvatarUrl(normalizedAvatar);
+            updatedFields.add("avatarUrl");
+        }
+
         user = userRepository.save(user);
 
         // Chỉ ghi tên trường thay đổi, tuyệt đối không ghi raw PII vào metadata audit_logs
@@ -85,10 +124,102 @@ public class ProfileService {
                 "UPDATE_PROFILE",
                 "USER",
                 user.getId(),
-                Map.of("updatedFields", List.of("fullName"))
+                Map.of("updatedFields", updatedFields)
         );
 
         return toProfileResponse(user);
+    }
+
+    /**
+     * Tải lên ảnh đại diện từ máy (PNG/JPEG/WEBP, tối đa 2MB, kiểm tra Magic Bytes).
+     */
+    @Transactional
+    public ProfileResponse uploadAvatar(UserPrincipal principal, MultipartFile file) {
+        UserEntity user = loadActiveUser(principal);
+        if (file == null || file.isEmpty()) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "BAD_REQUEST", "Vui lòng chọn tệp ảnh đại diện.");
+        }
+        if (file.getSize() > MAX_AVATAR_SIZE_BYTES) {
+            throw new ApiException(
+                    HttpStatus.PAYLOAD_TOO_LARGE,
+                    "FILE_TOO_LARGE",
+                    "Kích thước ảnh đại diện tối đa là 2MB."
+            );
+        }
+
+        byte[] bytes;
+        try {
+            bytes = file.getBytes();
+        } catch (IOException ex) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "BAD_REQUEST", "Không thể đọc tệp ảnh tải lên.");
+        }
+
+        String ext = detectSafeImageExtension(bytes);
+        if (ext == null) {
+            throw new ApiException(
+                    HttpStatus.BAD_REQUEST,
+                    "INVALID_FILE_TYPE",
+                    "Chỉ hỗ trợ tệp ảnh định dạng PNG, JPEG hoặc WEBP hợp lệ."
+            );
+        }
+
+        String fileName = UUID.randomUUID() + "." + ext;
+        Path userDir = avatarRootDir.resolve(user.getId().toString()).normalize();
+        if (!userDir.startsWith(avatarRootDir)) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "BAD_REQUEST", "Đường dẫn lưu trữ không hợp lệ.");
+        }
+
+        try {
+            Files.createDirectories(userDir);
+            Path targetFile = userDir.resolve(fileName).normalize();
+            Files.write(targetFile, bytes, StandardOpenOption.CREATE_NEW);
+        } catch (IOException ex) {
+            throw new ApiException(
+                    HttpStatus.INTERNAL_SERVER_ERROR,
+                    "STORAGE_ERROR",
+                    "Không thể lưu ảnh đại diện xuống hệ thống."
+            );
+        }
+
+        String avatarPath = "/api/v1/profile/avatar/" + user.getId() + "/" + fileName;
+        user.setAvatarUrl(avatarPath);
+        user = userRepository.save(user);
+
+        auditEventService.record(
+                user.getOrgId(),
+                user.getId(),
+                "UPDATE_PROFILE",
+                "USER",
+                user.getId(),
+                Map.of("updatedFields", List.of("avatarUrl"))
+        );
+
+        return toProfileResponse(user);
+    }
+
+    /**
+     * Đọc tệp ảnh đại diện đã lưu cục bộ (chống Path Traversal bằng UUID + regex).
+     */
+    public LoadedAvatar loadAvatar(UUID userId, String fileName) {
+        if (userId == null || fileName == null || !SAFE_AVATAR_FILENAME.matcher(fileName).matches()) {
+            throw new ApiException(HttpStatus.NOT_FOUND, "RESOURCE_NOT_FOUND", "Không tìm thấy ảnh đại diện.");
+        }
+        Path target = avatarRootDir.resolve(userId.toString()).resolve(fileName).normalize();
+        if (!target.startsWith(avatarRootDir) || !Files.exists(target) || !Files.isRegularFile(target)) {
+            throw new ApiException(HttpStatus.NOT_FOUND, "RESOURCE_NOT_FOUND", "Không tìm thấy ảnh đại diện.");
+        }
+
+        try {
+            byte[] content = Files.readAllBytes(target);
+            String mediaType = switch (fileName.substring(fileName.lastIndexOf('.') + 1)) {
+                case "png" -> "image/png";
+                case "webp" -> "image/webp";
+                default -> "image/jpeg";
+            };
+            return new LoadedAvatar(content, mediaType);
+        } catch (IOException ex) {
+            throw new ApiException(HttpStatus.NOT_FOUND, "RESOURCE_NOT_FOUND", "Không thể đọc ảnh đại diện.");
+        }
     }
 
     /**
@@ -114,6 +245,44 @@ public class ProfileService {
                 "Đã thu hồi toàn bộ phiên đăng nhập trên các thiết bị khác.",
                 nextVersion
         );
+    }
+
+    private String normalizeAndValidateAvatarUrl(String rawUrl) {
+        String trimmed = rawUrl.trim();
+        if (trimmed.isEmpty()) {
+            return null;
+        }
+        String lower = trimmed.toLowerCase(Locale.ROOT);
+        boolean validHttp = lower.startsWith("https://") || lower.startsWith("http://");
+        boolean validInternal = trimmed.startsWith("/api/v1/profile/avatar/");
+        if (!validHttp && !validInternal) {
+            throw new ApiException(
+                    HttpStatus.BAD_REQUEST,
+                    "VALIDATION_ERROR",
+                    "Đường dẫn ảnh đại diện phải bắt đầu bằng http:// hoặc https://."
+            );
+        }
+        return trimmed;
+    }
+
+    private String detectSafeImageExtension(byte[] bytes) {
+        if (bytes.length < 12) {
+            return null;
+        }
+        // PNG: 89 50 4E 47 0D 0A 1A 0A
+        if ((bytes[0] & 0xFF) == 0x89 && bytes[1] == 0x50 && bytes[2] == 0x4E && bytes[3] == 0x47) {
+            return "png";
+        }
+        // JPEG: FF D8 FF
+        if ((bytes[0] & 0xFF) == 0xFF && (bytes[1] & 0xFF) == 0xD8 && (bytes[2] & 0xFF) == 0xFF) {
+            return "jpg";
+        }
+        // WEBP: RIFF....WEBP
+        if (bytes[0] == 'R' && bytes[1] == 'I' && bytes[2] == 'F' && bytes[3] == 'F'
+                && bytes[8] == 'W' && bytes[9] == 'E' && bytes[10] == 'B' && bytes[11] == 'P') {
+            return "webp";
+        }
+        return null;
     }
 
     private UserEntity loadActiveUser(UserPrincipal principal) {
@@ -165,11 +334,15 @@ public class ProfileService {
                 orgSlug,
                 user.getEmail(),
                 user.getFullName(),
+                user.getAvatarUrl(),
                 user.getRole(),
                 user.getStatus(),
                 user.getTokenVersion(),
                 departments,
                 user.getCreatedAt()
         );
+    }
+
+    public record LoadedAvatar(byte[] content, String mediaType) {
     }
 }

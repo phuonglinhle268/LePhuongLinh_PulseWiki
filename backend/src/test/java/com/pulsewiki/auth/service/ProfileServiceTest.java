@@ -17,9 +17,12 @@ import com.pulsewiki.common.exception.ApiException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.api.io.TempDir;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.mock.web.MockMultipartFile;
 
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -53,13 +56,17 @@ class ProfileServiceTest {
 
     private ProfileService profileService;
 
+    @TempDir
+    Path tempDir;
+
     @BeforeEach
     void setUp() {
         profileService = new ProfileService(
                 userRepository,
                 organizationRepository,
                 departmentRepository,
-                auditEventService
+                auditEventService,
+                tempDir.toString()
         );
     }
 
@@ -181,6 +188,77 @@ class ProfileServiceTest {
                 eq(userId),
                 eq(Map.of("tokenVersion", 4))
         );
+    }
+
+    @Test
+    void updateProfile_withValidHttpsAvatarUrl_savesAvatarUrl() {
+        UUID orgId = UUID.randomUUID();
+        UUID userId = UUID.randomUUID();
+        UserEntity user = buildUser(userId, orgId, "viewer@alpha.vn", "Alpha Viewer", Role.VIEWER, 1);
+
+        when(userRepository.findById(userId)).thenReturn(Optional.of(user));
+        when(userRepository.save(any(UserEntity.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(organizationRepository.findById(orgId)).thenReturn(Optional.empty());
+        when(userRepository.findDepartmentIdsByUserId(userId)).thenReturn(List.of());
+
+        UserPrincipal principal = new UserPrincipal(userId, orgId, "viewer@alpha.vn", "Alpha Viewer", Role.VIEWER, 1, Set.of());
+        ProfileResponse response = profileService.updateProfile(
+                principal,
+                new UpdateProfileRequest("Alpha Viewer", "https://cdn.example.com/avatar.png")
+        );
+
+        assertThat(response.avatarUrl()).isEqualTo("https://cdn.example.com/avatar.png");
+    }
+
+    @Test
+    void updateProfile_withJavascriptAvatarUrl_throwsBadRequest() {
+        UUID orgId = UUID.randomUUID();
+        UUID userId = UUID.randomUUID();
+        UserEntity user = buildUser(userId, orgId, "viewer@alpha.vn", "Alpha Viewer", Role.VIEWER, 1);
+        when(userRepository.findById(userId)).thenReturn(Optional.of(user));
+
+        UserPrincipal principal = new UserPrincipal(userId, orgId, "viewer@alpha.vn", "Alpha Viewer", Role.VIEWER, 1, Set.of());
+
+        assertThatThrownBy(() -> profileService.updateProfile(
+                principal,
+                new UpdateProfileRequest("Alpha Viewer", "javascript:alert(1)")
+        )).isInstanceOf(ApiException.class)
+                .hasMessageContaining("http://");
+    }
+
+    @Test
+    void uploadAvatar_validPngMagicBytes_storesFileAndReturnsAvatarUrl() {
+        UUID orgId = UUID.randomUUID();
+        UUID userId = UUID.randomUUID();
+        UserEntity user = buildUser(userId, orgId, "viewer@alpha.vn", "Alpha Viewer", Role.VIEWER, 1);
+
+        when(userRepository.findById(userId)).thenReturn(Optional.of(user));
+        when(userRepository.save(any(UserEntity.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(organizationRepository.findById(orgId)).thenReturn(Optional.empty());
+        when(userRepository.findDepartmentIdsByUserId(userId)).thenReturn(List.of());
+
+        byte[] pngBytes = new byte[]{(byte) 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0x00, 0x00, 0x00, 0x0D};
+        MockMultipartFile file = new MockMultipartFile("file", "avatar.png", "image/png", pngBytes);
+
+        UserPrincipal principal = new UserPrincipal(userId, orgId, "viewer@alpha.vn", "Alpha Viewer", Role.VIEWER, 1, Set.of());
+        ProfileResponse response = profileService.uploadAvatar(principal, file);
+
+        assertThat(response.avatarUrl()).startsWith("/api/v1/profile/avatar/" + userId + "/").endsWith(".png");
+    }
+
+    @Test
+    void uploadAvatar_invalidMagicBytes_throwsBadRequest() {
+        UUID orgId = UUID.randomUUID();
+        UUID userId = UUID.randomUUID();
+        UserEntity user = buildUser(userId, orgId, "viewer@alpha.vn", "Alpha Viewer", Role.VIEWER, 1);
+        when(userRepository.findById(userId)).thenReturn(Optional.of(user));
+
+        MockMultipartFile fakePng = new MockMultipartFile("file", "evil.png", "image/png", "not-an-image-at-all".getBytes());
+        UserPrincipal principal = new UserPrincipal(userId, orgId, "viewer@alpha.vn", "Alpha Viewer", Role.VIEWER, 1, Set.of());
+
+        assertThatThrownBy(() -> profileService.uploadAvatar(principal, fakePng))
+                .isInstanceOf(ApiException.class)
+                .hasMessageContaining("PNG, JPEG hoặc WEBP");
     }
 
     private UserEntity buildUser(UUID id, UUID orgId, String email, String fullName, Role role, int tokenVersion) {

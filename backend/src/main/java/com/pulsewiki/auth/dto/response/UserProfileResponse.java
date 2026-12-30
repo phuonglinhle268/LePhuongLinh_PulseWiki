@@ -11,6 +11,17 @@ public record UserProfileResponse(
         String email,
         String fullName,
         Role role,
-        List<UUID> departmentIds
+        List<UUID> departmentIds,
+        String avatarUrl
 ) {
+    public UserProfileResponse(
+            UUID id,
+            UUID orgId,
+            String email,
+            String fullName,
+            Role role,
+            List<UUID> departmentIds
+    ) {
+        this(id, orgId, email, fullName, role, departmentIds, null);
+    }
 }

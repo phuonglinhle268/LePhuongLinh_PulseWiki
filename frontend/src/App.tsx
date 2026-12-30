@@ -21,6 +21,7 @@ import { SmartUploadPage } from "./pages/documents/SmartUploadPage";
 import { AskAiPage } from "./pages/rag/AskAiPage";
 import { ProposalsTriagePage } from "./pages/triage/ProposalsTriagePage";
 import { HealthDashboardPage } from "./pages/health/HealthDashboardPage";
+import { ProfilePage } from "./pages/profile/ProfilePage";
 import type { Role } from "./types/auth.types";
 
 /** Bảo vệ các tuyến đường yêu cầu đã đăng nhập và (tùy chọn) đúng vai trò RBAC. */
@@ -154,6 +155,14 @@ export function App() {
             element={
               <ProtectedRoute allowedRoles={["COMPANY_ADMIN", "DOC_OWNER"]}>
                 <CompanyAdminPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/profile"
+            element={
+              <ProtectedRoute>
+                <ProfilePage />
               </ProtectedRoute>
             }
           />

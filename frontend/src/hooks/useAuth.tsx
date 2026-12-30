@@ -54,6 +54,8 @@ interface AuthContextValue {
   refreshDepartments: () => Promise<void>;
   /** Tải lại cấu hình công ty sau khi cập nhật ở Tab Chính sách bảo mật. */
   refreshOrgSettings: () => Promise<void>;
+  /** Đồng bộ họ tên và ảnh đại diện mới vào state phiên hiện tại sau khi cập nhật ở /profile. */
+  updateUserProfile: (patch: { fullName?: string; avatarUrl?: string | null }) => void;
 }
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
@@ -193,6 +195,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setSessionNotice(null);
   }, []);
 
+  const updateUserProfile = useCallback(
+    (patch: { fullName?: string; avatarUrl?: string | null }) => {
+      setUser((prev) => (prev ? { ...prev, ...patch } : null));
+    },
+    []
+  );
+
   const value = useMemo<AuthContextValue>(
     () => ({
       user,
@@ -206,6 +215,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       logout,
       refreshDepartments,
       refreshOrgSettings,
+      updateUserProfile,
     }),
     [
       user,
@@ -219,6 +229,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       logout,
       refreshDepartments,
       refreshOrgSettings,
+      updateUserProfile,
     ]
   );
 
