@@ -38,4 +38,14 @@ public class NotificationController {
         notificationService.markAsRead(principal, id);
         return ResponseEntity.noContent().build();
     }
+
+    /**
+     * Đánh dấu tất cả thông báo của người dùng hiện tại là đã đọc (KAN-164).
+     */
+    @PostMapping("/read-all")
+    public ResponseEntity<Void> markAllAsRead() {
+        UserPrincipal principal = UserPrincipal.current();
+        notificationService.markAllAsRead(principal);
+        return ResponseEntity.noContent().build();
+    }
 }

@@ -22,6 +22,7 @@ import { AskAiPage } from "./pages/rag/AskAiPage";
 import { ProposalsTriagePage } from "./pages/triage/ProposalsTriagePage";
 import { HealthDashboardPage } from "./pages/health/HealthDashboardPage";
 import { ProfilePage } from "./pages/profile/ProfilePage";
+import { NotificationsPage } from "./pages/notifications/NotificationsPage";
 import { LandingPage } from "./pages/public/LandingPage";
 import type { Role } from "./types/auth.types";
 
@@ -180,6 +181,14 @@ export function App() {
             element={
               <ProtectedRoute>
                 <ProfilePage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/notifications"
+            element={
+              <ProtectedRoute>
+                <NotificationsPage />
               </ProtectedRoute>
             }
           />

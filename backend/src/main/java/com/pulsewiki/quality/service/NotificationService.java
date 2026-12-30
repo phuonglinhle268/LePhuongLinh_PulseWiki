@@ -36,7 +36,7 @@ public class NotificationService {
                 FROM notifications
                 WHERE org_id = ? AND recipient_id = ?
                 ORDER BY created_at DESC
-                LIMIT 50
+                LIMIT 200
                 """,
                 (rs, rowNum) -> {
                     String targetStr = rs.getString("target_id");
@@ -69,5 +69,20 @@ public class NotificationService {
         if (updated == 0) {
             throw new ApiException(HttpStatus.NOT_FOUND, "RESOURCE_NOT_FOUND", "Không tìm thấy thông báo.");
         }
+    }
+
+    /**
+     * Đánh dấu toàn bộ thông báo chưa đọc của người dùng hiện tại là đã đọc (KAN-164).
+     */
+    @Transactional
+    public void markAllAsRead(UserPrincipal principal) {
+        if (principal == null || principal.isSystemAdmin() || principal.orgId() == null) {
+            throw new ApiException(HttpStatus.FORBIDDEN, "AUTH_FORBIDDEN", "Không có quyền thao tác thông báo.");
+        }
+        jdbcTemplate.update(
+                "UPDATE notifications SET is_read = TRUE WHERE org_id = ? AND recipient_id = ? AND is_read = FALSE",
+                principal.orgId(),
+                principal.userId()
+        );
     }
 }
