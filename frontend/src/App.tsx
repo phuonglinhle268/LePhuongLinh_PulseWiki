@@ -22,6 +22,7 @@ import { AskAiPage } from "./pages/rag/AskAiPage";
 import { ProposalsTriagePage } from "./pages/triage/ProposalsTriagePage";
 import { HealthDashboardPage } from "./pages/health/HealthDashboardPage";
 import { ProfilePage } from "./pages/profile/ProfilePage";
+import { LandingPage } from "./pages/public/LandingPage";
 import type { Role } from "./types/auth.types";
 
 /** Bảo vệ các tuyến đường yêu cầu đã đăng nhập và (tùy chọn) đúng vai trò RBAC. */
@@ -51,6 +52,29 @@ function ProtectedRoute({
   }
 
   return <AppShell>{children}</AppShell>;
+}
+
+/** Tuyến đường trang chủ /: đã đăng nhập vào Workspace, chưa đăng nhập hiện LandingPage. */
+function HomeOrLandingRoute() {
+  const { user, isInitializing } = useAuth();
+
+  if (isInitializing) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-workspace-atmosphere">
+        <LoadingState message="Đang kiểm tra phiên làm việc..." />
+      </div>
+    );
+  }
+
+  if (!user) {
+    return <LandingPage />;
+  }
+
+  return (
+    <AppShell>
+      <WorkspaceHomePage />
+    </AppShell>
+  );
 }
 
 /** Tuyến đường chỉ dành cho khách chưa đăng nhập (Đăng nhập / Đăng ký Workspace). */
@@ -94,14 +118,7 @@ export function App() {
               </PublicOnlyRoute>
             }
           />
-          <Route
-            path="/"
-            element={
-              <ProtectedRoute>
-                <WorkspaceHomePage />
-              </ProtectedRoute>
-            }
-          />
+          <Route path="/" element={<HomeOrLandingRoute />} />
           <Route
             path="/documents"
             element={

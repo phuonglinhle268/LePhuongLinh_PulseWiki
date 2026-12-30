@@ -9,6 +9,8 @@
  */
 
 import type { ReactNode } from "react";
+import { Link } from "react-router-dom";
+import { ArrowLeft } from "lucide-react";
 import { PulseWikiLogo } from "../components/auth/PulseWikiLogo";
 import {
   AiKnowledgeGraphArtwork,
@@ -29,13 +31,28 @@ export function AuthLayout({ title, subtitle, children, footer }: AuthLayoutProp
       {/* Lớp nền có chiều sâu & chòm sao kết nối xuyên suốt phía sau Form */}
       <AuthAmbientBackdrop />
 
-      {/* Thanh thương hiệu trên cùng (cố định điểm nhận diện góc trên-trái như bố cục chuẩn SaaS) */}
+      {/* Thanh thương hiệu trên cùng + nút quay về trang giới thiệu Landing */}
       <header className="relative z-10 w-full max-w-[1320px] mx-auto px-6 sm:px-10 lg:px-14 pt-6 sm:pt-8">
-        <div className="flex items-center justify-between">
-          <PulseWikiLogo showTagline />
-          <div className="hidden sm:flex items-center gap-2 text-xs text-ink-muted/90">
-            <span className="w-2 h-2 rounded-full bg-ai" />
-            <span>Bảo mật dữ liệu theo NĐ 13/2023/NĐ-CP</span>
+        <div className="flex items-center justify-between gap-4">
+          <Link
+            to="/"
+            title="Về trang giới thiệu PulseWiki AI"
+            className="inline-flex items-center rounded-xl transition-opacity hover:opacity-85"
+          >
+            <PulseWikiLogo showTagline />
+          </Link>
+          <div className="flex items-center gap-3">
+            <div className="hidden md:flex items-center gap-2 text-xs text-ink-muted/90">
+              <span className="w-2 h-2 rounded-full bg-ai animate-pulse" />
+              <span>Bảo mật dữ liệu theo NĐ 13/2023/NĐ-CP</span>
+            </div>
+            <Link
+              to="/"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-line bg-white/80 backdrop-blur-sm text-xs font-medium text-ink hover:bg-canvas hover:border-brand/40 transition-all shadow-sm"
+            >
+              <ArrowLeft className="w-3.5 h-3.5 text-brand" />
+              <span>Trang giới thiệu</span>
+            </Link>
           </div>
         </div>
       </header>
