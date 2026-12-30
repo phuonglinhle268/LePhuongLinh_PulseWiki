@@ -27,6 +27,7 @@ export interface UserProfile {
   fullName: string;
   role: Role;
   departmentIds: string[];
+  avatarUrl?: string | null;
 }
 
 /** Kết quả đăng nhập hoặc làm mới phiên (Access Token + Refresh Token). */
