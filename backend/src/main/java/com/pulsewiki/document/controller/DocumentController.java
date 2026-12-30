@@ -8,6 +8,7 @@ import com.pulsewiki.document.dto.request.UpdateDocumentRequest;
 import com.pulsewiki.document.dto.response.DocumentAclResponse;
 import com.pulsewiki.document.dto.response.DocumentDetailResponse;
 import com.pulsewiki.document.dto.response.DocumentSummaryResponse;
+import com.pulsewiki.document.dto.response.ShareCandidateResponse;
 import com.pulsewiki.document.model.enums.DocType;
 import com.pulsewiki.document.model.enums.DocumentStatus;
 import com.pulsewiki.document.model.enums.SecurityLevel;
@@ -86,6 +87,14 @@ public class DocumentController {
             @Valid @RequestBody UpdateDocumentRequest request
     ) {
         return ResponseEntity.ok(documentService.updateDocument(principal, id, request));
+    }
+
+    /** Lấy danh sách thành viên cùng tổ chức để chọn chia sẻ ACL ({@code document_acl}). */
+    @GetMapping("/share-candidates")
+    public ResponseEntity<List<ShareCandidateResponse>> listShareCandidates(
+            @AuthenticationPrincipal UserPrincipal principal
+    ) {
+        return ResponseEntity.ok(documentService.listShareCandidates(principal));
     }
 
     /** Cập nhật danh sách chia sẻ tường minh {@code document_acl} cho tài liệu. */

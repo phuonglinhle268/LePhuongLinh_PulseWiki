@@ -9,7 +9,9 @@ import type {
   DocumentCompareResponse,
 } from "../types/rag.types";
 import type {
+  AclEntryPayload,
   CreateDocumentPayload,
+  DocumentAclEntry,
   DocumentDetail,
   DocumentStatus,
   DocumentSummary,
@@ -18,6 +20,7 @@ import type {
   FlagDocumentResponse,
   PublishNewVersionPayload,
   RetryIndexResponse,
+  ShareCandidate,
   UpdateDocumentPayload,
 } from "../types/document.types";
 
@@ -134,6 +137,22 @@ export function downloadDocumentFile(
     ? `/documents/${documentId}/versions/${versionId}/file`
     : `/documents/${documentId}/file`;
   return apiDownloadBlob(path, fallbackName);
+}
+
+/** Lấy danh sách thành viên cùng tổ chức để chia sẻ quyền document_acl. */
+export function listShareCandidates(): Promise<ShareCandidate[]> {
+  return apiRequest<ShareCandidate[]>("/documents/share-candidates");
+}
+
+/** Cập nhật toàn bộ danh sách chia sẻ tường minh document_acl cho tài liệu. */
+export function updateDocumentAcl(
+  documentId: string,
+  entries: AclEntryPayload[]
+): Promise<DocumentAclEntry[]> {
+  return apiRequest<DocumentAclEntry[]>(`/documents/${documentId}/acl`, {
+    method: "PUT",
+    body: { entries },
+  });
 }
 
 /** Tóm tắt tài liệu bằng AI (ưu tiên cache `ai_summary`). */

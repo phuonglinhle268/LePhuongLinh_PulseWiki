@@ -3,6 +3,7 @@
  */
 
 import type { PiiFlag, PiiScanResult } from "./audit.types";
+import type { Role } from "./auth.types";
 
 export type DocType = "POLICY" | "SOP" | "TEMPLATE" | "GUIDE" | "OTHER";
 export type DocumentStatus = "DRAFT" | "VERIFIED" | "NEEDS_REVIEW" | "ARCHIVED" | "DELETED";
@@ -12,11 +13,27 @@ export type VersionStatus = "DRAFT" | "CURRENT" | "SUPERSEDED";
 export type FlagType = "OUTDATED" | "CONFLICT" | "MISSING_INFO" | "OTHER";
 export type IdpCommitAction = "CREATE_NEW" | "UPDATE_VERSION";
 
+export type AclGranteeType = "USER" | "DEPARTMENT";
+export type AclPermission = "READ" | "EDIT";
+
 export interface DocumentAclEntry {
   id: string;
-  granteeType: "USER" | "DEPARTMENT";
+  granteeType: AclGranteeType;
   granteeId: string;
-  permission: "READ" | "EDIT";
+  permission: AclPermission;
+}
+
+export interface AclEntryPayload {
+  granteeType: AclGranteeType;
+  granteeId: string;
+  permission: AclPermission;
+}
+
+export interface ShareCandidate {
+  id: string;
+  fullName: string;
+  email: string;
+  role: Role;
 }
 
 export interface DocumentSummary {
