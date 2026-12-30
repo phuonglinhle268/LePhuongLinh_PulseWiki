@@ -19,6 +19,7 @@ import {
   RotateCcw,
   Save,
   ShieldAlert,
+  ShieldCheck,
   Trash2,
   Upload,
   X,
@@ -52,6 +53,7 @@ import { ErrorBanner } from "../../components/common/ErrorBanner";
 import { SuccessBanner } from "../../components/common/SuccessBanner";
 import { LoadingState } from "../../components/common/LoadingState";
 import { StatusBadge } from "../../components/common/StatusBadge";
+import { DocumentAclModal } from "../../components/documents/DocumentAclModal";
 
 const VERSION_BADGE_MAP = {
   CURRENT: <StatusBadge variant="success">Hiện hành (CURRENT)</StatusBadge>,
@@ -106,6 +108,7 @@ export function DocumentDetailPage() {
   const [submittingFlag, setSubmittingFlag] = useState(false);
   const [flagReasonError, setFlagReasonError] = useState<string | null>(null);
   const [flagDiscardConfirmOpen, setFlagDiscardConfirmOpen] = useState(false);
+  const [aclOpen, setAclOpen] = useState(false);
 
   const [retryingIndex, setRetryingIndex] = useState(false);
 
@@ -443,6 +446,22 @@ export function DocumentDetailPage() {
             <Flag className="w-3.5 h-3.5" />
             <span>Báo lỗi / Hết hạn</span>
           </button>
+
+          {isOwnerOrAdmin && (
+            <button
+              type="button"
+              onClick={() => setAclOpen(true)}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-line bg-canvas hover:bg-sidebar text-xs font-medium text-ink"
+            >
+              <ShieldCheck className="w-3.5 h-3.5 text-brand" />
+              <span>Chia sẻ (ACL)</span>
+              {doc.aclEntries.length > 0 && (
+                <span className="px-1.5 py-0.2 rounded-md bg-brand-soft text-brand text-[10px] font-bold">
+                  {doc.aclEntries.length}
+                </span>
+              )}
+            </button>
+          )}
 
           {canEdit && (
             <Link
@@ -994,6 +1013,20 @@ export function DocumentDetailPage() {
           </div>,
           document.body
         )}
+
+      <DocumentAclModal
+        open={aclOpen}
+        documentId={doc.id}
+        documentTitle={doc.title}
+        securityLevel={doc.securityLevel}
+        initialEntries={doc.aclEntries}
+        departments={departments}
+        onClose={() => setAclOpen(false)}
+        onSaved={(updatedEntries) => {
+          setDoc((prev) => (prev ? { ...prev, aclEntries: updatedEntries } : prev));
+          setActionNotice("Đã cập nhật danh sách quyền truy cập (ACL) cho tài liệu.");
+        }}
+      />
     </div>
   );
 }

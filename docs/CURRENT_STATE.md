@@ -19,7 +19,7 @@
 | **Nhóm 4: Hybrid RAG, Tóm tắt/So sánh & FE Hỏi đáp AI** | `KAN-33` (`32. KAN-34` → `39. KAN-52`) | **DONE (`main`)** | Hỏi đáp AI Split-View có citation `[1]..[n]`, tóm tắt & diff 2 phiên bản + Security RAG Harness |
 | **Nhóm 5: Auto-Triage, Change Proposal, Quota Mock & FE Dashboard** | `KAN-48` (`40. KAN-41` → `48. KAN-55`) | **DONE (`main`)** | Scorecard 5 tiêu chí, duyệt Diff Proposal / `STALE`, Health Dashboard & Quota gói mock + test `AT-06/11/14` |
 | **Nhóm 6: AI Eval Harness, Review, Fixbug & Deployment** | `KAN-57` (`49. KAN-58` → `53. KAN-62`) | **In Progress** | `KAN-58` & `KAN-59` **DONE (`main`)**; `KAN-60..62` dời sang **Chặng Release Cuối (`11/01 → 13/01/2027`)** sau Wave 2 |
-| **Nhóm 7 (Wave 2 — Ưu tiên 1): Khép kín Đang dở & Hồ sơ Cá nhân** | `KAN-157` (`54. KAN-161` → `58. KAN-165`) | **In Progress** | `54. KAN-161` & `55. KAN-162` đã push (`feat/KAN-157-profile-and-wiring`); `56. KAN-163` (`BillingTab.tsx`) + **Bổ sung UI Landing Page & Checkbox Điều khoản** đã xong local |
+| **Nhóm 7 (Wave 2 — Ưu tiên 1): Khép kín Đang dở & Hồ sơ Cá nhân** | `KAN-157` (`54. KAN-161` → `58. KAN-165`) | **DONE (`feat/KAN-157-profile-and-wiring`)** | Hoàn tất `/profile` 5 vai trò (+ avatar), `BillingTab`, Chuông Thông báo (+ `/notifications`), UI `document_acl` (+ Landing Page) |
 | **Nhóm 8 (Wave 2 — Ưu tiên 2): Vòng đời Nhân sự & Kiểm toán** | `KAN-158` (`59. KAN-166` → `63. KAN-170`) | **Pending** | Offboarding bàn giao hàng loạt, Import CSV, `JOIN_REQUEST` mã mời (`/join`) & Xuất `Audit Log` CSV |
 | **Nhóm 9 (Wave 2 — Ưu tiên 3): Nền tảng `SYSTEM_ADMIN`** | `KAN-159` (`64. KAN-171` → `66. KAN-173`) | **Pending** | `SystemAdminController` + `/platform` (Tenants, Plans, duyệt `ENTERPRISE`, 0 lộ tài liệu) |
 | **Nhóm 10 (Wave 2 — Ưu tiên 4): Billing Production & Soft-Limit** | `KAN-160` (`67. KAN-174` → `70. KAN-177`) | **Pending** | Add-on, Proration, `Invoices`, `GRACE_PERIOD` 7 ngày + Soft-Limit (`AT-12`) & VNPay Sandbox |
@@ -63,7 +63,12 @@
 - **Đã hoàn tất Wave 1 (phần tính năng):** Toàn bộ `01. KAN-5` → `50. KAN-59` đã xong và hợp nhất về `main` (`4f3452c`). Chi tiết lịch sử xem tại [Wave 1 Plan](plans/2026-12-14-wave1-p0-mvp-plan.md).
 - **Việc kế tiếp — Wave 2 (`29/12/2026 → 10/01/2027`):** Triển khai theo [Wave 2 Plan](plans/2026-12-29-wave2-p1-completion-plan.md) từ **Nhóm 7 (`KAN-157` — Ưu tiên 1)**:
   1. Tạo nhánh `feat/KAN-157-profile-and-wiring` từ `main` (`4f3452c`).
-  2. Đã xong `54. KAN-161` (kèm mở rộng `avatar_url` + `V5__add_user_avatar_url.sql`) & `55. KAN-162` (`/profile`) và đẩy lên nhánh `feat/KAN-157-profile-and-wiring`.
-  3. **Đã xong local (chưa commit/push):** `56. KAN-163` (`BillingTab.tsx` nối thật `/api/v1/billing/*`) và **việc làm thêm ngoài kế hoạch theo yêu cầu người dùng**: Trang Landing công khai (`LandingPage.tsx` tại `/` khi chưa đăng nhập: giới thiệu, tính năng, bảng giá, so sánh gói, FAQ dropdown, CTA & Footer tối 4 cột, form đăng ký gói `FREE` mặc định kèm ô tick bắt buộc *"Tôi đồng ý với Điều khoản dịch vụ của hệ thống"* qua `RegisterWorkspaceForm.tsx`). Phần làm thêm này thuần UI, chưa thay đổi logic đăng ký/thanh toán Backend.
-  4. **Việc kế tiếp trong Nhóm 7:** `57. KAN-164` (Chuông Thông báo) → `58. KAN-165` (UI `document_acl`). *(Lưu ý: do `V5` đã dùng cho `avatar_url`, migration cho `KAN-167` ở Nhóm 8 sẽ bắt đầu từ `V6`)*.
+- **Đã hoàn tất Nhóm 7 (`KAN-157` — `54. KAN-161` → `58. KAN-165`):** Đã đẩy toàn bộ lên nhánh `feat/KAN-157-profile-and-wiring` (sẵn sàng mở PR merge vào `main`):
+  - `54. KAN-161` *(mở rộng: cột `avatar_url` via `V5__add_user_avatar_url.sql`, upload ảnh cục bộ & gắn link URL)* & `55. KAN-162` (`/profile`).
+  - `56. KAN-163` (`BillingTab.tsx` nối thật `/api/v1/billing/*`) & **mở rộng UI**: Trang Landing công khai (`LandingPage.tsx` tại `/` khi chưa đăng nhập) + ô tick Điều khoản bắt buộc (`RegisterWorkspaceForm.tsx`).
+  - `57. KAN-164` (Chuông Thông báo trên `AppShell`) & **mở rộng**: `POST /api/v1/notifications/read-all` ("Đọc tất cả"), realtime polling 15 giây, trang `/notifications` (`NotificationsPage.tsx` có tìm kiếm, lọc trạng thái/loại/sắp xếp, Xóa lọc) và Modal xem chi tiết 1 thông báo.
+  - `58. KAN-165` (`DocumentAclModal.tsx` trên `DocumentDetailPage.tsx`) & **mở rộng**: `GET /api/v1/documents/share-candidates` cho `DOC_OWNER`/`COMPANY_ADMIN` lấy danh sách thành viên cùng `org_id`.
+- **Việc kế tiếp — Nhóm 8 (`KAN-158` — Ưu tiên 2):**
+  1. Merge PR `feat/KAN-157-profile-and-wiring` vào `main`, sau đó tách nhánh `feat/KAN-158-hr-lifecycle-and-audit` từ `main`.
+  2. Bắt đầu từ `59. KAN-166` (`[BE]` Offboarding bàn giao tài liệu hàng loạt `UC-03`) → `60. KAN-167` *(dùng Flyway `V6` vì `V5` đã dùng cho `avatar_url`)*.
 - **Chặng Release Cuối (`11/01 → 13/01/2027`):** Sau khi xong Wave 2 (Nhóm 7–10), thực hiện `51. KAN-60` (Review & Refactor tổng thể), `52. KAN-61` (`Dockerfile` & `deploy.yml` Live) và `53. KAN-62` (Live Demo & `README.md`).

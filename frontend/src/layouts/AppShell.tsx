@@ -8,30 +8,40 @@
  * - Vùng nội dung chính (Main canvas): Nền trắng thoáng #FFFFFF.
  */
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   Activity,
+  AlertTriangle,
   Bell,
   BookOpen,
   Building2,
+  CheckCheck,
   ChevronDown,
+  Clock,
+  FileCheck2,
   FolderKanban,
   Home,
   KeyRound,
+  Loader2,
   LogOut,
   Menu,
   MessageSquareText,
   Search,
   Settings,
   ShieldCheck,
-  Sparkles,
   Upload,
   UserCircle2,
   X,
 } from "lucide-react";
 import { useAuth } from "../hooks/useAuth";
-import { getInitials, ROLE_LABELS } from "../utils/format";
+import {
+  listNotificationsApi,
+  markAllNotificationsReadApi,
+  markNotificationReadApi,
+} from "../api/notification.api";
+import type { NotificationItem } from "../types/notification.types";
+import { formatDateTimeVn, getInitials, ROLE_LABELS } from "../utils/format";
 import { StatusBadge } from "../components/common/StatusBadge";
 import { QuickSearchModal } from "../components/common/QuickSearchModal";
 import { PulseWikiLogo } from "../components/auth/PulseWikiLogo";
@@ -53,9 +63,68 @@ export function AppShell({ children }: AppShellProps) {
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const [changePwdOpen, setChangePwdOpen] = useState(false);
 
+  const [notifications, setNotifications] = useState<NotificationItem[]>([]);
+  const [notifLoading, setNotifLoading] = useState(false);
+  const [notifError, setNotifError] = useState(false);
+  const [markingAllRead, setMarkingAllRead] = useState(false);
+
   // Tham chiếu 2 cụm popover để bắt sự kiện click ra ngoài màn hình chắc chắn 100%
   const notifContainerRef = useRef<HTMLDivElement>(null);
   const profileContainerRef = useRef<HTMLDivElement>(null);
+
+  const canUseOrgNotifications = Boolean(
+    user && user.role !== "SYSTEM_ADMIN" && user.orgId
+  );
+
+  const loadNotifications = useCallback(async (silent = false) => {
+    if (!canUseOrgNotifications) {
+      setNotifications([]);
+      return;
+    }
+    if (!silent) {
+      setNotifLoading(true);
+    }
+    setNotifError(false);
+    try {
+      const items = await listNotificationsApi();
+      setNotifications(items);
+    } catch {
+      if (!silent) {
+        setNotifError(true);
+      }
+    } finally {
+      if (!silent) {
+        setNotifLoading(false);
+      }
+    }
+  }, [canUseOrgNotifications]);
+
+  useEffect(() => {
+    void loadNotifications();
+  }, [loadNotifications]);
+
+  // Tự động làm mới thông báo định kỳ mỗi 15 giây & khi người dùng quay lại tab (realtime polling)
+  useEffect(() => {
+    if (!canUseOrgNotifications) return;
+
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === "visible") {
+        void loadNotifications(true);
+      }
+    }, 15000);
+
+    const handleVisibility = () => {
+      if (document.visibilityState === "visible") {
+        void loadNotifications(true);
+      }
+    };
+    document.addEventListener("visibilitychange", handleVisibility);
+
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", handleVisibility);
+    };
+  }, [canUseOrgNotifications, loadNotifications]);
 
   // Phím tắt toàn cục Ctrl+K / Cmd+K mở modal tìm nhanh
   useEffect(() => {
@@ -121,6 +190,77 @@ export function AppShell({ children }: AppShellProps) {
   const isTriageActive = location.pathname.startsWith("/triage");
   const isHealthActive = location.pathname.startsWith("/health");
   const isAdminActive = location.pathname.startsWith("/admin");
+
+  const unreadCount = notifications.filter((item) => !item.isRead).length;
+
+  function resolveNotificationTarget(item: NotificationItem): string {
+    const upperType = item.type.toUpperCase();
+    if (upperType.includes("PROPOSAL") || upperType.includes("CONFLICT")) {
+      return "/triage";
+    }
+    if (item.targetId) {
+      return `/documents/${item.targetId}`;
+    }
+    return "/";
+  }
+
+  function renderNotificationIcon(type: string) {
+    const upperType = type.toUpperCase();
+    if (upperType.includes("CONFLICT") || upperType.includes("FLAG")) {
+      return (
+        <div className="w-7 h-7 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+          <AlertTriangle className="w-3.5 h-3.5" />
+        </div>
+      );
+    }
+    if (upperType.includes("REVIEW")) {
+      return (
+        <div className="w-7 h-7 rounded-lg bg-brand-soft text-brand flex items-center justify-center shrink-0">
+          <Clock className="w-3.5 h-3.5" />
+        </div>
+      );
+    }
+    if (upperType.includes("PROPOSAL")) {
+      return (
+        <div className="w-7 h-7 rounded-lg bg-ai-soft text-ai flex items-center justify-center shrink-0">
+          <FileCheck2 className="w-3.5 h-3.5" />
+        </div>
+      );
+    }
+    return (
+      <div className="w-7 h-7 rounded-lg bg-sidebar text-ink-muted flex items-center justify-center shrink-0">
+        <Bell className="w-3.5 h-3.5" />
+      </div>
+    );
+  }
+
+  async function handleNotificationClick(item: NotificationItem) {
+    if (!item.isRead) {
+      setNotifications((prev) =>
+        prev.map((n) => (n.id === item.id ? { ...n, isRead: true } : n))
+      );
+      try {
+        await markNotificationReadApi(item.id);
+      } catch {
+        // Không chặn điều hướng nếu đánh dấu đã đọc thất bại tạm thời
+      }
+    }
+    setNotifOpen(false);
+    navigate(resolveNotificationTarget(item));
+  }
+
+  async function handleMarkAllRead() {
+    if (unreadCount === 0 || markingAllRead) return;
+    setMarkingAllRead(true);
+    setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
+    try {
+      await markAllNotificationsReadApi();
+    } catch {
+      void loadNotifications(true);
+    } finally {
+      setMarkingAllRead(false);
+    }
+  }
 
   function handleLogout(notice?: string) {
     setProfileMenuOpen(false);
@@ -379,13 +519,17 @@ export function AppShell({ children }: AppShellProps) {
             <Search className="w-4 h-4" />
           </button>
 
-          {/* Popover Thông báo (có nút X + click ngoài màn hình / Esc để đóng) */}
+          {/* Popover Thông báo (nối thật /api/v1/notifications) */}
           <div ref={notifContainerRef} className="relative">
             <button
               type="button"
               onClick={() => {
-                setNotifOpen((prev) => !prev);
+                const nextOpen = !notifOpen;
+                setNotifOpen(nextOpen);
                 setProfileMenuOpen(false);
+                if (nextOpen) {
+                  void loadNotifications();
+                }
               }}
               aria-expanded={notifOpen}
               aria-haspopup="dialog"
@@ -397,7 +541,11 @@ export function AppShell({ children }: AppShellProps) {
               }`}
             >
               <Bell className="w-4 h-4" />
-              <span className="w-2 h-2 rounded-full bg-brand ring-2 ring-canvas absolute top-1.5 right-1.5" />
+              {unreadCount > 0 && (
+                <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-brand text-white text-[10px] font-bold flex items-center justify-center ring-2 ring-canvas absolute -top-0.5 -right-0.5">
+                  {unreadCount > 99 ? "99+" : unreadCount}
+                </span>
+              )}
             </button>
 
             {notifOpen && (
@@ -409,35 +557,107 @@ export function AppShell({ children }: AppShellProps) {
                 <div className="px-4 py-3 border-b border-line flex items-center justify-between gap-2 bg-sidebar/50">
                   <div className="flex items-center gap-2">
                     <span className="text-sm font-semibold text-ink">Thông báo</span>
-                    <StatusBadge variant="ai">Mới</StatusBadge>
+                    {unreadCount > 0 ? (
+                      <StatusBadge variant="brand">{unreadCount} chưa đọc</StatusBadge>
+                    ) : (
+                      <StatusBadge variant="neutral">Đã đọc hết</StatusBadge>
+                    )}
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => setNotifOpen(false)}
-                    aria-label="Đóng bảng thông báo"
-                    className="p-1 rounded-lg text-ink-muted hover:text-ink hover:bg-surface-container transition-colors"
-                  >
-                    <X className="w-4 h-4" />
-                  </button>
+                  <div className="flex items-center gap-1.5">
+                    {canUseOrgNotifications && (
+                      <button
+                        type="button"
+                        disabled={unreadCount === 0 || markingAllRead}
+                        onClick={() => void handleMarkAllRead()}
+                        className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-semibold text-brand hover:bg-brand-soft/60 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                      >
+                        <CheckCheck className="w-3.5 h-3.5" />
+                        <span>Đọc tất cả</span>
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => setNotifOpen(false)}
+                      aria-label="Đóng bảng thông báo"
+                      className="p-1 rounded-lg text-ink-muted hover:text-ink hover:bg-surface-container transition-colors"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
                 </div>
 
-                <div className="p-4 space-y-3 text-xs text-ink-muted">
-                  <div className="p-3.5 rounded-xl bg-sidebar/70 border border-line space-y-1.5">
-                    <div className="flex items-center gap-1.5 font-semibold text-ink">
-                      <Sparkles className="w-3.5 h-3.5 text-brand shrink-0" />
-                      <span>Chào mừng bạn đến với PulseWiki AI</span>
+                <div className="max-h-96 overflow-y-auto divide-y divide-line/70">
+                  {!canUseOrgNotifications ? (
+                    <div className="p-5 text-center text-xs text-ink-muted">
+                      Tài khoản quản trị nền tảng không nhận thông báo tài liệu công ty.
                     </div>
-                    <p className="leading-relaxed">
-                      Không gian làm việc đã sẵn sàng. Bạn có thể quản lý phòng ban, phân quyền
-                      thành viên, thiết lập bảo vệ dữ liệu nhạy cảm và theo dõi Nhật ký Kiểm toán
-                      ngay bây giờ.
-                    </p>
-                  </div>
-                  <p className="text-[11px] text-ink-muted/90 leading-relaxed px-0.5">
-                    Nhắc lịch rà soát tài liệu định kỳ và đề xuất cập nhật nội dung sẽ tự động
-                    hiển thị tại đây khi kho tài liệu đi vào hoạt động.
-                  </p>
+                  ) : notifLoading && notifications.length === 0 ? (
+                    <div className="p-6 flex items-center justify-center gap-2 text-xs text-ink-muted">
+                      <Loader2 className="w-4 h-4 animate-spin text-brand" />
+                      <span>Đang tải thông báo...</span>
+                    </div>
+                  ) : notifError ? (
+                    <div className="p-5 text-center space-y-2">
+                      <p className="text-xs text-rose-600">Không thể tải danh sách thông báo.</p>
+                      <button
+                        type="button"
+                        onClick={() => void loadNotifications()}
+                        className="px-3 py-1 rounded-lg border border-line text-xs font-medium text-ink hover:bg-sidebar"
+                      >
+                        Thử lại
+                      </button>
+                    </div>
+                  ) : notifications.length === 0 ? (
+                    <div className="p-6 text-center text-xs text-ink-muted">
+                      Hiện chưa có thông báo nào. Cảnh báo rà soát tài liệu, xung đột hoặc đề xuất mới sẽ hiển thị tại đây.
+                    </div>
+                  ) : (
+                    notifications.map((item) => (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => void handleNotificationClick(item)}
+                        className={`w-full px-4 py-3 text-left flex items-start gap-3 transition-colors hover:bg-sidebar/70 ${
+                          !item.isRead ? "bg-brand-soft/25" : "bg-canvas"
+                        }`}
+                      >
+                        {renderNotificationIcon(item.type)}
+                        <div className="min-w-0 flex-1 space-y-1">
+                          <div className="flex items-start justify-between gap-2">
+                            <span
+                              className={`text-xs leading-snug ${
+                                !item.isRead ? "font-semibold text-ink" : "font-medium text-ink-muted"
+                              }`}
+                            >
+                              {item.title}
+                            </span>
+                            {!item.isRead && (
+                              <span
+                                title="Chưa đọc"
+                                className="w-2 h-2 rounded-full bg-brand shrink-0 mt-1"
+                              />
+                            )}
+                          </div>
+                          <div className="text-[11px] text-ink-muted">
+                            {formatDateTimeVn(item.createdAt)}
+                          </div>
+                        </div>
+                      </button>
+                    ))
+                  )}
                 </div>
+
+                {canUseOrgNotifications && (
+                  <div className="px-4 py-2.5 border-t border-line bg-sidebar/40">
+                    <Link
+                      to="/notifications"
+                      onClick={() => setNotifOpen(false)}
+                      className="block w-full text-center text-xs font-semibold text-brand hover:text-brand-hover hover:underline py-1"
+                    >
+                      Xem tất cả thông báo →
+                    </Link>
+                  </div>
+                )}
               </div>
             )}
           </div>

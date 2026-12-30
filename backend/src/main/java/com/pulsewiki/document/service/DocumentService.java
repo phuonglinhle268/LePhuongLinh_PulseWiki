@@ -9,6 +9,7 @@ import com.pulsewiki.audit.service.AuditEventService;
 import com.pulsewiki.audit.service.PiiScannerService;
 import com.pulsewiki.auth.dto.response.OrgSettingsResponse;
 import com.pulsewiki.auth.model.enums.Role;
+import com.pulsewiki.auth.model.enums.UserStatus;
 import com.pulsewiki.auth.repository.DepartmentRepository;
 import com.pulsewiki.auth.repository.UserRepository;
 import com.pulsewiki.auth.security.UserPrincipal;
@@ -24,6 +25,7 @@ import com.pulsewiki.document.dto.request.UpdateDocumentRequest;
 import com.pulsewiki.document.dto.response.DocumentAclResponse;
 import com.pulsewiki.document.dto.response.DocumentDetailResponse;
 import com.pulsewiki.document.dto.response.DocumentSummaryResponse;
+import com.pulsewiki.document.dto.response.ShareCandidateResponse;
 import com.pulsewiki.document.model.entity.DocumentAclEntity;
 import com.pulsewiki.document.model.entity.DocumentEntity;
 import com.pulsewiki.document.model.entity.DocumentVersionEntity;
@@ -408,6 +410,18 @@ public class DocumentService {
         );
 
         return toDetailResponse(doc, currentVersion, aclEntries);
+    }
+
+    /**
+     * Lấy danh sách thành viên đang hoạt động trong cùng tổ chức để gán quyền chia sẻ {@code document_acl} (KAN-165).
+     */
+    @Transactional(readOnly = true)
+    public List<ShareCandidateResponse> listShareCandidates(UserPrincipal principal) {
+        UUID orgId = accessService.requireCompanyOrgId(principal);
+        return userRepository.findByOrgIdOrderByCreatedAtAsc(orgId).stream()
+                .filter(u -> u.getStatus() == UserStatus.ACTIVE && u.getRole() != Role.SYSTEM_ADMIN)
+                .map(u -> new ShareCandidateResponse(u.getId(), u.getFullName(), u.getEmail(), u.getRole()))
+                .toList();
     }
 
     /**
