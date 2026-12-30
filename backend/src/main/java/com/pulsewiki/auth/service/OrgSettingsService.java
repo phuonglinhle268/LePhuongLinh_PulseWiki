@@ -15,6 +15,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.security.SecureRandom;
 import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
@@ -26,6 +27,9 @@ public class OrgSettingsService {
     private static final int DEFAULT_REVIEW_CYCLE_DAYS = 90;
     private static final PiiPolicy DEFAULT_PII_POLICY = PiiPolicy.MASK_BEFORE_AI;
     private static final double DEFAULT_RAG_MIN_RERANK_SCORE = 0.45;
+    private static final String JOIN_CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+
+    private final SecureRandom secureRandom = new SecureRandom();
 
     private final OrganizationRepository organizationRepository;
     private final ObjectMapper objectMapper;
@@ -96,6 +100,43 @@ public class OrgSettingsService {
                         "piiPolicy", request.piiPolicy().name(),
                         "ragMinRerankScore", request.ragMinRerankScore()
                 )
+        );
+
+        return toResponse(org);
+    }
+
+    /**
+     * Tạo lại mã mời công ty (join_code) mới ngẫu nhiên để vô hiệu hóa mã mời cũ (KAN-167).
+     */
+    @Transactional
+    public OrgSettingsResponse rotateJoinCode(UserPrincipal principal) {
+        UUID orgId = requireOrgId(principal);
+        OrganizationEntity org = organizationRepository.findById(orgId)
+                .orElseThrow(() -> new ApiException(
+                        HttpStatus.NOT_FOUND,
+                        "RESOURCE_NOT_FOUND",
+                        "Không tìm thấy không gian công ty."
+                ));
+
+        String newCode;
+        do {
+            StringBuilder sb = new StringBuilder(8);
+            for (int i = 0; i < 8; i++) {
+                sb.append(JOIN_CODE_ALPHABET.charAt(secureRandom.nextInt(JOIN_CODE_ALPHABET.length())));
+            }
+            newCode = sb.toString();
+        } while (organizationRepository.existsByJoinCode(newCode));
+
+        org.setJoinCode(newCode);
+        org = organizationRepository.save(org);
+
+        auditEventService.record(
+                orgId,
+                principal.userId(),
+                "ROTATE_JOIN_CODE",
+                "ORGANIZATION",
+                orgId,
+                Map.of("rotated", true)
         );
 
         return toResponse(org);
