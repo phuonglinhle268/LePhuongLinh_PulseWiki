@@ -10,9 +10,12 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
+
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
@@ -203,6 +206,39 @@ class ProfileControllerIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.fullName").value("PulseWiki Platform Admin"))
                 .andExpect(jsonPath("$.role").value("SYSTEM_ADMIN"));
+    }
+
+    @Test
+    void uploadAndGetAvatar_andUpdateAvatarUrl_workEndToEnd() throws Exception {
+        JsonNode tokens = login("viewer@alpha.vn", "PulseWiki@2026");
+        String accessToken = tokens.get("accessToken").asText();
+
+        byte[] pngBytes = new byte[]{(byte) 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0x00, 0x00, 0x00, 0x0D};
+        MockMultipartFile file = new MockMultipartFile("file", "me.png", "image/png", pngBytes);
+
+        MvcResult uploadResult = mockMvc.perform(multipart("/api/v1/profile/avatar")
+                        .file(file)
+                        .header("Authorization", "Bearer " + accessToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.avatarUrl").isNotEmpty())
+                .andReturn();
+
+        String avatarPath = objectMapper.readTree(uploadResult.getResponse().getContentAsString())
+                .get("avatarUrl").asText();
+
+        mockMvc.perform(get(avatarPath))
+                .andExpect(status().isOk());
+
+        // Chuyển sang gắn link https://...
+        mockMvc.perform(put("/api/v1/profile")
+                        .header("Authorization", "Bearer " + accessToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "fullName", "Alpha Viewer",
+                                "avatarUrl", "https://example.com/photo.jpg"
+                        ))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.avatarUrl").value("https://example.com/photo.jpg"));
     }
 
     private JsonNode login(String email, String password) throws Exception {

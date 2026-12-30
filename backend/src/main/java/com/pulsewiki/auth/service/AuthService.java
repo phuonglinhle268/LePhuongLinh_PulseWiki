@@ -182,13 +182,17 @@ public class AuthService {
     }
 
     public UserProfileResponse getCurrentProfile(UserPrincipal principal) {
+        String avatarUrl = userRepository.findById(principal.userId())
+                .map(UserEntity::getAvatarUrl)
+                .orElse(null);
         return new UserProfileResponse(
                 principal.userId(),
                 principal.orgId(),
                 principal.email(),
                 principal.fullName(),
                 principal.role(),
-                List.copyOf(principal.departmentIds())
+                List.copyOf(principal.departmentIds()),
+                avatarUrl
         );
     }
 
@@ -287,7 +291,8 @@ public class AuthService {
                 user.getEmail(),
                 user.getFullName(),
                 user.getRole(),
-                departmentIds
+                departmentIds,
+                user.getAvatarUrl()
         );
 
         return new AuthTokenResponse(

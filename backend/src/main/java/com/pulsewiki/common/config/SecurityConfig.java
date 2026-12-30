@@ -79,7 +79,8 @@ public class SecurityConfig {
                                 "/api/v1/auth/register-workspace",
                                 "/api/v1/auth/verify-email",
                                 "/api/v1/auth/accept-invite",
-                                "/api/v1/auth/join-request"
+                                "/api/v1/auth/join-request",
+                                "/api/v1/profile/avatar/**"
                         ).permitAll()
                         .anyRequest().authenticated()
                 );

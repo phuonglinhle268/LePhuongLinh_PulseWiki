@@ -20,6 +20,7 @@ public record ProfileResponse(
         String orgSlug,
         String email,
         String fullName,
+        String avatarUrl,
         Role role,
         UserStatus status,
         int tokenVersion,
