@@ -1,6 +1,6 @@
 # Trạng thái Hiện tại & Bàn giao Phiên (Current State / Handoff)
 
-> **Cập nhật lần cuối:** `2026-12-29` · **Nhánh hiện tại:** `main` (`980b6de`) · **CI/CD (`main`):** Xanh 100% (đã gộp hết Wave 1 tới `KAN-59`)
+> **Cập nhật lần cuối:** `2026-12-30` · **Nhánh hiện tại:** `main` (`4f3452c`) · **CI/CD (`main`):** Xanh 100% (đã gộp hết Wave 1 tới `KAN-59` & kế hoạch Wave 2)
 > *File duy nhất cần đọc kèm [AGENTS.md](../AGENTS.md) khi bắt đầu phiên mới hoặc chuyển giao sang Agent khác.*
 
 ---
@@ -60,8 +60,8 @@
 
 ## 4. Việc cần làm Ngay khi Mở Phiên Mới (Next Steps)
 
-- **Đã hoàn tất Wave 1 (phần tính năng):** Toàn bộ `01. KAN-5` → `50. KAN-59` đã xong và hợp nhất về `main` (`980b6de`). Chi tiết lịch sử xem tại [Wave 1 Plan](plans/2026-12-14-wave1-p0-mvp-plan.md).
+- **Đã hoàn tất Wave 1 (phần tính năng):** Toàn bộ `01. KAN-5` → `50. KAN-59` đã xong và hợp nhất về `main` (`4f3452c`). Chi tiết lịch sử xem tại [Wave 1 Plan](plans/2026-12-14-wave1-p0-mvp-plan.md).
 - **Việc kế tiếp — Wave 2 (`29/12/2026 → 10/01/2027`):** Triển khai theo [Wave 2 Plan](plans/2026-12-29-wave2-p1-completion-plan.md) từ **Nhóm 7 (`KAN-157` — Ưu tiên 1)**:
-  1. Tạo nhánh `feat/KAN-157-profile-and-wiring` từ `main` (`980b6de`).
+  1. Tạo nhánh `feat/KAN-157-profile-and-wiring` từ `main` (`4f3452c`).
   2. Bắt đầu từ `54. KAN-161` `[BE]` (`GET/PUT /api/v1/profile` & `/revoke-sessions`) → `55. KAN-162` `[FE]` (`/profile`) → `56. KAN-163` (`BillingTab.tsx`) → `57. KAN-164` (Chuông Thông báo) → `58. KAN-165` (UI `document_acl`).
 - **Chặng Release Cuối (`11/01 → 13/01/2027`):** Sau khi xong Wave 2 (Nhóm 7–10), thực hiện `51. KAN-60` (Review & Refactor tổng thể), `52. KAN-61` (`Dockerfile` & `deploy.yml` Live) và `53. KAN-62` (Live Demo & `README.md`).
