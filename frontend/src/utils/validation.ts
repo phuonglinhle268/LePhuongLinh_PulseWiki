@@ -39,7 +39,7 @@ export function validateEmail(value: string): string | null {
     return "Email tối đa 180 ký tự.";
   }
   if (!EMAIL_REGEX.test(trimmed)) {
-    return "Email không đúng định dạng. Vui lòng nhập theo mẫu: ten@tenmien.com (VD: nguyen.an@congty.vn).";
+    return "Email không đúng định dạng (VD: ten@gmail.com hoặc nguyen.an@congty.vn).";
   }
   return null;
 }

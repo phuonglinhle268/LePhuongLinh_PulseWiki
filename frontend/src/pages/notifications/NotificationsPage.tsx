@@ -21,6 +21,7 @@ import {
   Loader2,
   RotateCcw,
   Search,
+  UserPlus,
   X,
 } from "lucide-react";
 import {
@@ -41,6 +42,10 @@ type TypeFilter = "ALL" | "FLAG" | "CONFLICT" | "REVIEW" | "PROPOSAL";
 
 function getNotificationTypeLabel(type: string): string {
   const upper = type.toUpperCase();
+  if (upper.includes("JOIN_REQUEST")) return "Yêu cầu gia nhập";
+  if (upper.includes("JOIN_APPROVED")) return "Phê duyệt gia nhập";
+  if (upper.includes("ROLE_UPDATED")) return "Cập nhật quyền hạn";
+  if (upper.includes("WELCOME")) return "Chào mừng thành viên";
   if (upper.includes("CONFLICT")) return "Xung đột nội dung";
   if (upper.includes("FLAG")) return "Báo cáo / Cần kiểm tra";
   if (upper.includes("REVIEW")) return "Nhắc rà soát";
@@ -50,6 +55,15 @@ function getNotificationTypeLabel(type: string): string {
 
 function resolveNotificationTarget(item: NotificationItem): string {
   const upper = item.type.toUpperCase();
+  if (upper.includes("JOIN_REQUEST")) {
+    return "/admin?tab=users&subtab=join_requests";
+  }
+  if (upper.includes("ROLE_UPDATED") || upper.includes("JOIN_APPROVED")) {
+    return "/profile";
+  }
+  if (upper.includes("WELCOME")) {
+    return "/";
+  }
   if (upper.includes("PROPOSAL") || upper.includes("CONFLICT")) {
     return "/triage";
   }
@@ -199,6 +213,13 @@ export function NotificationsPage() {
 
   function renderIcon(type: string) {
     const upper = type.toUpperCase();
+    if (upper.includes("JOIN_REQUEST")) {
+      return (
+        <div className="w-9 h-9 rounded-xl bg-brand-soft text-brand flex items-center justify-center shrink-0">
+          <UserPlus className="w-4 h-4" />
+        </div>
+      );
+    }
     if (upper.includes("CONFLICT") || upper.includes("FLAG")) {
       return (
         <div className="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">

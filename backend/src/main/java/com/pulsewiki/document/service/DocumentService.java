@@ -418,7 +418,7 @@ public class DocumentService {
     @Transactional(readOnly = true)
     public List<ShareCandidateResponse> listShareCandidates(UserPrincipal principal) {
         UUID orgId = accessService.requireCompanyOrgId(principal);
-        return userRepository.findByOrgIdOrderByCreatedAtAsc(orgId).stream()
+        return userRepository.findByOrgIdOrderByCreatedAtDesc(orgId).stream()
                 .filter(u -> u.getStatus() == UserStatus.ACTIVE && u.getRole() != Role.SYSTEM_ADMIN)
                 .map(u -> new ShareCandidateResponse(u.getId(), u.getFullName(), u.getEmail(), u.getRole()))
                 .toList();

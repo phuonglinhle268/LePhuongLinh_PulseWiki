@@ -16,7 +16,9 @@ import com.pulsewiki.auth.security.UserPrincipal;
 import com.pulsewiki.billing.dto.response.OrgQuotaLimits;
 import com.pulsewiki.billing.service.OrgQuotaService;
 import com.pulsewiki.common.exception.ApiException;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -36,6 +38,7 @@ public class UserManagementService {
     private final OrgQuotaService orgQuotaService;
     private final PasswordEncoder passwordEncoder;
     private final AuditEventService auditEventService;
+    private final JdbcTemplate jdbcTemplate;
 
     public UserManagementService(
             UserRepository userRepository,
@@ -44,17 +47,30 @@ public class UserManagementService {
             PasswordEncoder passwordEncoder,
             AuditEventService auditEventService
     ) {
+        this(userRepository, departmentRepository, orgQuotaService, passwordEncoder, auditEventService, null);
+    }
+
+    @Autowired
+    public UserManagementService(
+            UserRepository userRepository,
+            DepartmentRepository departmentRepository,
+            OrgQuotaService orgQuotaService,
+            PasswordEncoder passwordEncoder,
+            AuditEventService auditEventService,
+            JdbcTemplate jdbcTemplate
+    ) {
         this.userRepository = userRepository;
         this.departmentRepository = departmentRepository;
         this.orgQuotaService = orgQuotaService;
         this.passwordEncoder = passwordEncoder;
         this.auditEventService = auditEventService;
+        this.jdbcTemplate = jdbcTemplate;
     }
 
     @Transactional(readOnly = true)
     public List<UserMemberResponse> listUsers(UserPrincipal principal) {
         UUID orgId = requireOrgId(principal);
-        return userRepository.findByOrgIdOrderByCreatedAtAsc(orgId).stream()
+        return userRepository.findByOrgIdOrderByCreatedAtDesc(orgId).stream()
                 .map(u -> toResponse(u, userRepository.findDepartmentIdsByUserId(u.getId())))
                 .toList();
     }
@@ -210,6 +226,18 @@ public class UserManagementService {
                             "reassignedDocumentCount", reassignedDocumentCount
                     )
             );
+
+            if (!deactivating && jdbcTemplate != null && !target.getId().equals(principal.userId())) {
+                jdbcTemplate.update(
+                        """
+                        INSERT INTO notifications (id, org_id, recipient_id, type, title, target_id, is_read)
+                        VALUES (gen_random_uuid(), ?, ?, 'ROLE_UPDATED', 'Vai trò hoặc phòng ban của bạn vừa được quản trị viên cập nhật', ?, FALSE)
+                        """,
+                        orgId,
+                        target.getId(),
+                        target.getId()
+                );
+            }
         }
 
         List<UUID> currentDepts = userRepository.findDepartmentIdsByUserId(target.getId());

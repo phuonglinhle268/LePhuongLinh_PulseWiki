@@ -42,7 +42,7 @@ public class DepartmentService {
     @Transactional(readOnly = true)
     public List<DepartmentResponse> list(UserPrincipal principal) {
         UUID orgId = requireOrgId(principal);
-        return departmentRepository.findByOrgIdAndDeletedAtIsNullOrderByNameAsc(orgId).stream()
+        return departmentRepository.findByOrgIdAndDeletedAtIsNullOrderByCreatedAtDesc(orgId).stream()
                 .map(this::toResponse)
                 .toList();
     }

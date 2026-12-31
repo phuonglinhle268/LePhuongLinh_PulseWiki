@@ -110,15 +110,26 @@ export function LoginPage() {
       title="Đăng nhập"
       subtitle="Sử dụng email công việc để truy cập kho tri thức nội bộ của tổ chức."
       footer={
-        <p className="whitespace-nowrap text-xs sm:text-sm">
-          Chưa có không gian làm việc?{" "}
-          <Link
-            to="/register"
-            className="font-semibold text-brand hover:text-brand-hover hover:underline transition-colors"
-          >
-            Tạo workspace ngay!
-          </Link>
-        </p>
+        <div className="space-y-1.5 text-xs sm:text-sm">
+          <p className="whitespace-nowrap">
+            Chưa có không gian làm việc?{" "}
+            <Link
+              to="/register"
+              className="font-semibold text-brand hover:text-brand-hover hover:underline transition-colors"
+            >
+              Tạo workspace ngay!
+            </Link>
+          </p>
+          <p>
+            Có mã mời công ty?{" "}
+            <Link
+              to="/join"
+              className="font-semibold text-ai hover:underline transition-colors"
+            >
+              Xin gia nhập bằng mã mời
+            </Link>
+          </p>
+        </div>
       }
     >
       {/* Thông báo khi phiên trước đó vừa hết hiệu lực */}
@@ -138,7 +149,7 @@ export function LoginPage() {
         {/* Trường Email */}
         <div className="space-y-1.5">
           <label htmlFor="login-email" className="block text-xs font-medium text-ink">
-            Email công việc <span className="text-rose-600">*</span>
+            Email đăng nhập <span className="text-rose-600">*</span>
           </label>
           <input
             id="login-email"
@@ -154,7 +165,7 @@ export function LoginPage() {
             onBlur={handleEmailBlur}
             aria-invalid={Boolean(fieldErrors.email)}
             aria-describedby={fieldErrors.email ? "login-email-error" : undefined}
-            placeholder="ten@congty.vn"
+            placeholder="ten@gmail.com hoặc ten@congty.vn"
             className={`w-full rounded-xl border bg-canvas px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-muted/70 transition-all duration-150 focus:outline-none focus:ring-2 ${
               fieldErrors.email
                 ? "border-rose-400 focus:border-rose-500 focus:ring-rose-200/70"

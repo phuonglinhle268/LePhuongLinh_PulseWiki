@@ -35,6 +35,62 @@ export interface UserMember {
   status: UserStatus;
   departmentIds: string[];
   createdAt: string;
+  ownedDocumentCount?: number;
+}
+
+/** Kết quả vô hiệu hóa nhân sự kèm số lượng tài liệu bàn giao (POST /api/v1/users/{id}/offboard). */
+export interface OffboardUserResponse {
+  user: UserMember;
+  reassignedDocumentCount: number;
+  message: string;
+}
+
+/** Kết quả từng dòng khi Import CSV nhân sự. */
+export interface CsvImportRowResult {
+  rowNumber: number;
+  email: string;
+  success: boolean;
+  message: string;
+}
+
+/** Báo cáo tổng hợp Import CSV nhân sự (POST /api/v1/users/import-csv). */
+export interface CsvImportResponse {
+  totalRows: number;
+  successCount: number;
+  failedCount: number;
+  results: CsvImportRowResult[];
+}
+
+export type JoinRequestStatus = "PENDING" | "APPROVED" | "REJECTED";
+
+/** Yêu cầu xin gia nhập công ty bằng mã mời (GET /api/v1/join-requests). */
+export interface JoinRequestItem {
+  id: string;
+  orgId: string;
+  orgName: string | null;
+  email: string;
+  fullName: string;
+  note: string | null;
+  rejectReason: string | null;
+  status: JoinRequestStatus;
+  reviewedBy: string | null;
+  reviewedAt: string | null;
+  createdAt: string;
+}
+
+/** Payload gửi yêu cầu gia nhập công khai (POST /api/v1/auth/join-request). */
+export interface JoinRequestCreatePayload {
+  inviteCode: string;
+  fullName: string;
+  email: string;
+  password: string;
+  note?: string;
+}
+
+/** Payload duyệt yêu cầu gia nhập (POST /api/v1/join-requests/{id}/approve). */
+export interface ApproveJoinRequestPayload {
+  role: Role;
+  departmentIds: string[];
 }
 
 /** Dữ liệu tạo thành viên mới trong công ty (POST /api/v1/users). */

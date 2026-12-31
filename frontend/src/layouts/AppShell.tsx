@@ -32,6 +32,7 @@ import {
   ShieldCheck,
   Upload,
   UserCircle2,
+  UserPlus,
   X,
 } from "lucide-react";
 import { useAuth } from "../hooks/useAuth";
@@ -195,6 +196,15 @@ export function AppShell({ children }: AppShellProps) {
 
   function resolveNotificationTarget(item: NotificationItem): string {
     const upperType = item.type.toUpperCase();
+    if (upperType.includes("JOIN_REQUEST")) {
+      return "/admin?tab=users&subtab=join_requests";
+    }
+    if (upperType.includes("ROLE_UPDATED") || upperType.includes("JOIN_APPROVED")) {
+      return "/profile";
+    }
+    if (upperType.includes("WELCOME")) {
+      return "/";
+    }
     if (upperType.includes("PROPOSAL") || upperType.includes("CONFLICT")) {
       return "/triage";
     }
@@ -206,6 +216,13 @@ export function AppShell({ children }: AppShellProps) {
 
   function renderNotificationIcon(type: string) {
     const upperType = type.toUpperCase();
+    if (upperType.includes("JOIN_REQUEST")) {
+      return (
+        <div className="w-7 h-7 rounded-lg bg-brand-soft text-brand flex items-center justify-center shrink-0">
+          <UserPlus className="w-3.5 h-3.5" />
+        </div>
+      );
+    }
     if (upperType.includes("CONFLICT") || upperType.includes("FLAG")) {
       return (
         <div className="w-7 h-7 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">

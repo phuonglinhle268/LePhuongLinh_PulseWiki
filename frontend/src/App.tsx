@@ -13,6 +13,7 @@ import { AppShell } from "./layouts/AppShell";
 import { LoadingState } from "./components/common/LoadingState";
 import { LoginPage } from "./pages/auth/LoginPage";
 import { RegisterWorkspacePage } from "./pages/auth/RegisterWorkspacePage";
+import { JoinWorkspacePage } from "./pages/auth/JoinWorkspacePage";
 import { WorkspaceHomePage } from "./pages/dashboard/WorkspaceHomePage";
 import { CompanyAdminPage } from "./pages/admin/CompanyAdminPage";
 import { DocumentsListPage } from "./pages/documents/DocumentsListPage";
@@ -116,6 +117,14 @@ export function App() {
             element={
               <PublicOnlyRoute>
                 <RegisterWorkspacePage />
+              </PublicOnlyRoute>
+            }
+          />
+          <Route
+            path="/join"
+            element={
+              <PublicOnlyRoute>
+                <JoinWorkspacePage />
               </PublicOnlyRoute>
             }
           />

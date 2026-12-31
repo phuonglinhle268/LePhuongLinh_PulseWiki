@@ -10,13 +10,15 @@ import { useCallback, useEffect, useState } from "react";
 import {
   ChevronLeft,
   ChevronRight,
+  Download,
   Eye,
   Filter,
+  Loader2,
   Lock,
   RefreshCw,
   RotateCcw,
 } from "lucide-react";
-import { listAuditLogsApi } from "../../api/audit.api";
+import { exportAuditLogsCsvApi, listAuditLogsApi } from "../../api/audit.api";
 import { useAuth } from "../../hooks/useAuth";
 import type { AuditLogItem } from "../../types/audit.types";
 import type { PagedResponse } from "../../types/common.types";
@@ -56,6 +58,7 @@ export function AuditLogsTab() {
 
   const [data, setData] = useState<PagedResponse<AuditLogItem> | null>(null);
   const [loading, setLoading] = useState(true);
+  const [exporting, setExporting] = useState(false);
   const [error, setError] = useState<unknown>(null);
   const [expandedId, setExpandedId] = useState<string | null>(null);
 
@@ -94,6 +97,25 @@ export function AuditLogsTab() {
     setPage(0);
   }
 
+  async function handleExportCsv() {
+    setExporting(true);
+    setError(null);
+    try {
+      const fromIso = fromDate ? new Date(`${fromDate}T00:00:00+07:00`).toISOString() : undefined;
+      const toIso = toDate ? new Date(`${toDate}T23:59:59+07:00`).toISOString() : undefined;
+      await exportAuditLogsCsvApi({
+        action: actionFilter || undefined,
+        targetType: targetTypeFilter || undefined,
+        from: fromIso,
+        to: toIso,
+      });
+    } catch (err) {
+      setError(err);
+    } finally {
+      setExporting(false);
+    }
+  }
+
   return (
     <div className="space-y-5">
       {/* Tiêu đề & huy hiệu bất biến */}
@@ -113,14 +135,31 @@ export function AuditLogsTab() {
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={() => void loadLogs()}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-line bg-canvas hover:bg-sidebar text-xs font-medium text-ink self-start sm:self-auto transition-colors"
-        >
-          <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
-          <span>Làm mới</span>
-        </button>
+        <div className="flex items-center gap-2 self-start sm:self-auto">
+          {user?.role === "COMPANY_ADMIN" && (
+            <button
+              type="button"
+              disabled={exporting}
+              onClick={() => void handleExportCsv()}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-semibold disabled:opacity-50 transition-colors"
+            >
+              {exporting ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              ) : (
+                <Download className="w-3.5 h-3.5" />
+              )}
+              <span>{exporting ? "Đang xuất..." : "Xuất CSV"}</span>
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => void loadLogs()}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-line bg-canvas hover:bg-sidebar text-xs font-medium text-ink transition-colors"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
+            <span>Làm mới</span>
+          </button>
+        </div>
       </div>
 
       {/* Thanh bộ lọc */}

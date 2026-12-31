@@ -14,6 +14,8 @@ public interface DepartmentRepository extends JpaRepository<DepartmentEntity, UU
 
     List<DepartmentEntity> findByOrgIdAndDeletedAtIsNullOrderByNameAsc(UUID orgId);
 
+    List<DepartmentEntity> findByOrgIdAndDeletedAtIsNullOrderByCreatedAtDesc(UUID orgId);
+
     Optional<DepartmentEntity> findByIdAndOrgIdAndDeletedAtIsNull(UUID id, UUID orgId);
 
     List<DepartmentEntity> findByOrgIdAndIdInAndDeletedAtIsNull(UUID orgId, Collection<UUID> ids);
