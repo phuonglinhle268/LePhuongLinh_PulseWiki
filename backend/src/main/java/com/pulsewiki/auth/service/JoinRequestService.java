@@ -3,6 +3,7 @@ package com.pulsewiki.auth.service;
 import com.pulsewiki.audit.service.AuditEventService;
 import com.pulsewiki.auth.dto.request.ApproveJoinRequestBody;
 import com.pulsewiki.auth.dto.request.JoinRequestCreateRequest;
+import com.pulsewiki.auth.dto.request.RejectJoinRequestBody;
 import com.pulsewiki.auth.dto.response.JoinRequestResponse;
 import com.pulsewiki.auth.dto.response.UserMemberResponse;
 import com.pulsewiki.auth.model.entity.DepartmentEntity;
@@ -22,6 +23,7 @@ import com.pulsewiki.billing.dto.response.OrgQuotaLimits;
 import com.pulsewiki.billing.service.OrgQuotaService;
 import com.pulsewiki.common.exception.ApiException;
 import org.springframework.http.HttpStatus;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -47,6 +49,7 @@ public class JoinRequestService {
     private final OrgQuotaService orgQuotaService;
     private final PasswordEncoder passwordEncoder;
     private final AuditEventService auditEventService;
+    private final JdbcTemplate jdbcTemplate;
 
     public JoinRequestService(
             JoinRequestRepository joinRequestRepository,
@@ -55,7 +58,8 @@ public class JoinRequestService {
             DepartmentRepository departmentRepository,
             OrgQuotaService orgQuotaService,
             PasswordEncoder passwordEncoder,
-            AuditEventService auditEventService
+            AuditEventService auditEventService,
+            JdbcTemplate jdbcTemplate
     ) {
         this.joinRequestRepository = joinRequestRepository;
         this.organizationRepository = organizationRepository;
@@ -64,6 +68,7 @@ public class JoinRequestService {
         this.orgQuotaService = orgQuotaService;
         this.passwordEncoder = passwordEncoder;
         this.auditEventService = auditEventService;
+        this.jdbcTemplate = jdbcTemplate;
     }
 
     /**
@@ -123,7 +128,30 @@ public class JoinRequestService {
                 Map.of("status", entity.getStatus().name())
         );
 
+        notifyCompanyAdminsNewJoinRequest(org.getId(), entity);
+
         return toResponse(entity, org.getName());
+    }
+
+    private void notifyCompanyAdminsNewJoinRequest(UUID orgId, JoinRequestEntity entity) {
+        List<UUID> adminIds = jdbcTemplate.queryForList(
+                "SELECT id FROM users WHERE org_id = ? AND role = 'COMPANY_ADMIN' AND status = 'ACTIVE'",
+                UUID.class,
+                orgId
+        );
+        String notifTitle = "Yêu cầu gia nhập mới từ " + entity.getFullName();
+        for (UUID adminId : adminIds) {
+            jdbcTemplate.update(
+                    """
+                    INSERT INTO notifications (id, org_id, recipient_id, type, title, target_id, is_read)
+                    VALUES (gen_random_uuid(), ?, ?, 'JOIN_REQUEST', ?, ?, FALSE)
+                    """,
+                    orgId,
+                    adminId,
+                    notifTitle,
+                    entity.getId()
+            );
+        }
     }
 
     /**
@@ -223,6 +251,16 @@ public class JoinRequestService {
                 Map.of("joinRequestId", jr.getId().toString(), "role", user.getRole().name())
         );
 
+        jdbcTemplate.update(
+                """
+                INSERT INTO notifications (id, org_id, recipient_id, type, title, target_id, is_read)
+                VALUES (gen_random_uuid(), ?, ?, 'JOIN_APPROVED', 'Yêu cầu gia nhập công ty của bạn đã được phê duyệt', ?, FALSE)
+                """,
+                orgId,
+                user.getId(),
+                user.getId()
+        );
+
         return new UserMemberResponse(
                 user.getId(),
                 user.getOrgId(),
@@ -237,10 +275,14 @@ public class JoinRequestService {
     }
 
     /**
-     * Từ chối yêu cầu gia nhập công ty.
+     * Từ chối yêu cầu gia nhập công ty (có thể kèm lý do từ chối).
      */
     @Transactional
-    public JoinRequestResponse rejectJoinRequest(UserPrincipal principal, UUID joinRequestId) {
+    public JoinRequestResponse rejectJoinRequest(
+            UserPrincipal principal,
+            UUID joinRequestId,
+            RejectJoinRequestBody body
+    ) {
         UUID orgId = requireCompanyAdminOrgId(principal);
         JoinRequestEntity jr = joinRequestRepository.findByIdAndOrgId(joinRequestId, orgId)
                 .orElseThrow(() -> new ApiException(
@@ -257,7 +299,12 @@ public class JoinRequestService {
             );
         }
 
+        String reason = (body != null && body.rejectReason() != null && !body.rejectReason().isBlank())
+                ? body.rejectReason().trim()
+                : null;
+
         jr.setStatus(JoinRequestStatus.REJECTED);
+        jr.setRejectReason(reason);
         jr.setReviewedBy(principal.userId());
         jr.setReviewedAt(Instant.now());
         jr = joinRequestRepository.save(jr);
@@ -273,6 +320,36 @@ public class JoinRequestService {
 
         OrganizationEntity org = organizationRepository.findById(orgId).orElse(null);
         return toResponse(jr, org == null ? null : org.getName());
+    }
+
+    /**
+     * Xóa một bản ghi lịch sử yêu cầu gia nhập đã xử lý (APPROVED hoặc REJECTED).
+     */
+    @Transactional
+    public void deleteProcessedJoinRequest(UserPrincipal principal, UUID joinRequestId) {
+        UUID orgId = requireCompanyAdminOrgId(principal);
+        JoinRequestEntity jr = joinRequestRepository.findByIdAndOrgId(joinRequestId, orgId)
+                .orElseThrow(() -> new ApiException(
+                        HttpStatus.NOT_FOUND,
+                        "RESOURCE_NOT_FOUND",
+                        "Không tìm thấy yêu cầu gia nhập trong công ty."
+                ));
+        if (jr.getStatus() == JoinRequestStatus.PENDING) {
+            throw new ApiException(
+                    HttpStatus.CONFLICT,
+                    "RESOURCE_CONFLICT",
+                    "Không thể xóa yêu cầu đang chờ duyệt. Vui lòng duyệt hoặc từ chối trước."
+            );
+        }
+        joinRequestRepository.delete(jr);
+        auditEventService.record(
+                orgId,
+                principal.userId(),
+                "DELETE_JOIN_REQUEST",
+                "JOIN_REQUEST",
+                joinRequestId,
+                Map.of("previousStatus", jr.getStatus().name())
+        );
     }
 
     private void ensureMemberQuotaAvailable(UUID orgId) {
@@ -311,6 +388,7 @@ public class JoinRequestService {
                 jr.getEmail(),
                 jr.getFullName(),
                 jr.getNote(),
+                jr.getRejectReason(),
                 jr.getStatus(),
                 jr.getReviewedBy(),
                 jr.getReviewedAt(),

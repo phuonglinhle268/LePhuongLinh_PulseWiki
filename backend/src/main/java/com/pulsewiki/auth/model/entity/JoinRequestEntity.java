@@ -36,6 +36,9 @@ public class JoinRequestEntity {
     @Column(name = "note")
     private String note;
 
+    @Column(name = "reject_reason")
+    private String rejectReason;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false, length = 20)
     private JoinRequestStatus status = JoinRequestStatus.PENDING;
@@ -95,6 +98,14 @@ public class JoinRequestEntity {
 
     public void setNote(String note) {
         this.note = note;
+    }
+
+    public String getRejectReason() {
+        return rejectReason;
+    }
+
+    public void setRejectReason(String rejectReason) {
+        this.rejectReason = rejectReason;
     }
 
     public JoinRequestStatus getStatus() {

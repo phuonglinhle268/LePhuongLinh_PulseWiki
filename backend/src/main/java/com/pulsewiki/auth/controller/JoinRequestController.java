@@ -1,6 +1,7 @@
 package com.pulsewiki.auth.controller;
 
 import com.pulsewiki.auth.dto.request.ApproveJoinRequestBody;
+import com.pulsewiki.auth.dto.request.RejectJoinRequestBody;
 import com.pulsewiki.auth.dto.response.JoinRequestResponse;
 import com.pulsewiki.auth.dto.response.UserMemberResponse;
 import com.pulsewiki.auth.model.enums.JoinRequestStatus;
@@ -10,6 +11,7 @@ import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -55,8 +57,21 @@ public class JoinRequestController {
     @PostMapping("/{id}/reject")
     public ResponseEntity<JoinRequestResponse> reject(
             @AuthenticationPrincipal UserPrincipal principal,
+            @PathVariable UUID id,
+            @Valid @RequestBody(required = false) RejectJoinRequestBody body
+    ) {
+        return ResponseEntity.ok(joinRequestService.rejectJoinRequest(principal, id, body));
+    }
+
+    /**
+     * Xóa bản ghi lịch sử yêu cầu gia nhập đã xử lý (KAN-170).
+     */
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteHistory(
+            @AuthenticationPrincipal UserPrincipal principal,
             @PathVariable UUID id
     ) {
-        return ResponseEntity.ok(joinRequestService.rejectJoinRequest(principal, id));
+        joinRequestService.deleteProcessedJoinRequest(principal, id);
+        return ResponseEntity.noContent().build();
     }
 }

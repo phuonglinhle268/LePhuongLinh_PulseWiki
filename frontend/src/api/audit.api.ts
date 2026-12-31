@@ -2,7 +2,7 @@
  * Tầng gọi API phân hệ Quét PII cục bộ (KAN-19) & Tra cứu Nhật ký Kiểm toán bất biến (KAN-20).
  */
 
-import { apiRequest } from "./client";
+import { apiDownloadBlob, apiRequest } from "./client";
 import type {
   AuditLogFilter,
   AuditLogItem,
@@ -54,4 +54,23 @@ export function listAuditLogsApi(
 
   const query = params.toString();
   return apiRequest<PagedResponse<AuditLogItem>>(`/audit-logs?${query}`);
+}
+
+/**
+ * Xuất Nhật ký Kiểm toán ra tệp CSV chuẩn UTF-8 BOM (chỉ COMPANY_ADMIN, giữ nguyên bộ lọc).
+ */
+export function exportAuditLogsCsvApi(
+  filter: Omit<AuditLogFilter, "page" | "size"> = {}
+): Promise<void> {
+  const params = new URLSearchParams();
+  if (filter.action) params.set("action", filter.action);
+  if (filter.actorId) params.set("actorId", filter.actorId);
+  if (filter.targetType) params.set("targetType", filter.targetType);
+  if (filter.targetId) params.set("targetId", filter.targetId);
+  if (filter.from) params.set("from", filter.from);
+  if (filter.to) params.set("to", filter.to);
+
+  const query = params.toString();
+  const path = query ? `/audit-logs/export?${query}` : "/audit-logs/export";
+  return apiDownloadBlob(path, "audit-logs.csv");
 }

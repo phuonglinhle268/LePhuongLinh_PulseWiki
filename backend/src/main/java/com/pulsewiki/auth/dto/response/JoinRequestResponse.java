@@ -15,6 +15,7 @@ public record JoinRequestResponse(
         String email,
         String fullName,
         String note,
+        String rejectReason,
         JoinRequestStatus status,
         UUID reviewedBy,
         Instant reviewedAt,

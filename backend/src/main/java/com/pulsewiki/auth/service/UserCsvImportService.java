@@ -13,7 +13,9 @@ import com.pulsewiki.auth.security.UserPrincipal;
 import com.pulsewiki.billing.dto.response.OrgQuotaLimits;
 import com.pulsewiki.billing.service.OrgQuotaService;
 import com.pulsewiki.common.exception.ApiException;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -52,6 +54,7 @@ public class UserCsvImportService {
     private final OrgQuotaService orgQuotaService;
     private final PasswordEncoder passwordEncoder;
     private final AuditEventService auditEventService;
+    private final JdbcTemplate jdbcTemplate;
 
     public UserCsvImportService(
             UserRepository userRepository,
@@ -60,11 +63,24 @@ public class UserCsvImportService {
             PasswordEncoder passwordEncoder,
             AuditEventService auditEventService
     ) {
+        this(userRepository, departmentRepository, orgQuotaService, passwordEncoder, auditEventService, null);
+    }
+
+    @Autowired
+    public UserCsvImportService(
+            UserRepository userRepository,
+            DepartmentRepository departmentRepository,
+            OrgQuotaService orgQuotaService,
+            PasswordEncoder passwordEncoder,
+            AuditEventService auditEventService,
+            JdbcTemplate jdbcTemplate
+    ) {
         this.userRepository = userRepository;
         this.departmentRepository = departmentRepository;
         this.orgQuotaService = orgQuotaService;
         this.passwordEncoder = passwordEncoder;
         this.auditEventService = auditEventService;
+        this.jdbcTemplate = jdbcTemplate;
     }
 
     /**
@@ -186,6 +202,18 @@ public class UserCsvImportService {
             user.setTokenVersion(1);
             user = userRepository.save(user);
             userRepository.addUserToDepartment(user.getId(), deptId);
+
+            if (jdbcTemplate != null) {
+                jdbcTemplate.update(
+                        """
+                        INSERT INTO notifications (id, org_id, recipient_id, type, title, target_id, is_read)
+                        VALUES (gen_random_uuid(), ?, ?, 'WELCOME', 'Chào mừng bạn gia nhập không gian làm việc của công ty', ?, FALSE)
+                        """,
+                        orgId,
+                        user.getId(),
+                        user.getId()
+                );
+            }
 
             seenEmailsInFile.add(email);
             activeMembers++;
