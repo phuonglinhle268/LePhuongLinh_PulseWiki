@@ -102,6 +102,7 @@ public class BillingService {
     @Transactional(readOnly = true)
     public List<PlanResponse> listPlans() {
         return planRepository.findAll().stream()
+                .filter(p -> !"ENTERPRISE".equalsIgnoreCase(p.getCode()))
                 .sorted(Comparator.comparingInt(PlanEntity::getMonthlyPrice))
                 .map(p -> new PlanResponse(
                         p.getId(),
