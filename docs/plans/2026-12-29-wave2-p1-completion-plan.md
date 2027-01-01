@@ -63,18 +63,18 @@
 ### Nhóm 8 (`KAN-158` — Ưu tiên 2): Vòng đời Nhân sự & Kiểm toán (`M1`, `M7`) (`01/01 → 04/01/2027`)
 **Mục tiêu đầu-cuối:** Hoàn thiện toàn bộ `UC-00`, `UC-03`, `UC-21` cấp `COMPANY_ADMIN`: bàn giao tài liệu khi nhân sự nghỉ việc, nhập CSV hàng loạt, gia nhập bằng mã mời và xuất nhật ký kiểm toán.
 
-- [ ] `59. KAN-166` `[BE]` **Offboarding Bàn giao Tài liệu Hàng loạt (`UC-03`):**
+- [x] `59. KAN-166` `[BE]` **Offboarding Bàn giao Tài liệu Hàng loạt (`UC-03`):**
   - Nâng cấp `UserManagementService` / `PATCH /api/v1/users/{id}` (hoặc `POST /api/v1/users/{id}/offboard`): khi khóa (`DEACTIVATED`) nhân sự đang là `owner_id` của tài liệu hoạt động → bắt buộc truyền `handoverToUserId` (cùng `org_id`, đang `ACTIVE`), thực hiện **Bulk Reassign `owner_id`**, thu hồi toàn bộ `document_acl` của user đó, tăng `token_version + 1` và ghi `Audit Log`.
   - Nếu user đang có tài liệu mà không truyền `handoverToUserId` → trả `400/409` kèm số lượng tài liệu cần bàn giao.
-- [ ] `60. KAN-167` `[DB][BE]` **Import CSV Nhân sự & Luồng `JOIN_REQUEST` Mã mời (`UC-00`, `UC-03`):**
-  - Flyway `V5__wave2_join_requests_and_invite_code.sql`: thêm `invite_code` cho `organizations` (hoặc bảng `org_join_requests`), bảng `join_requests (id, org_id, email, full_name, status, reviewed_by, created_at)`.
+- [x] `60. KAN-167` `[DB][BE]` **Import CSV Nhân sự & Luồng `JOIN_REQUEST` Mã mời (`UC-00`, `UC-03`):**
+  - Flyway `V6__wave2_join_requests_and_invite_code.sql` (và `V7__wave2_join_request_reject_reason.sql` bổ sung `reject_reason`): thêm `join_code` cho `organizations`, bảng `join_requests (id, org_id, email, full_name, status, reject_reason, reviewed_by, created_at)`.
   - `POST /api/v1/users/import-csv`: parse CSV (`fullName,email,role,departmentCode`), kiểm tra `QuotaGuardService` (`MEMBERS`), validate từng dòng và trả báo cáo dòng thành công / dòng lỗi (không lưu mật khẩu thô vào log).
   - `POST /api/v1/auth/join-request` (công khai theo `inviteCode`) + `GET/POST /api/v1/join-requests/{id}/{approve,reject}` cho `COMPANY_ADMIN` duyệt & gán phòng ban/vai trò.
-- [ ] `61. KAN-168` `[BE]` **Xuất `Audit Log` CSV An toàn (`UC-21`):**
+- [x] `61. KAN-168` `[BE]` **Xuất `Audit Log` CSV An toàn (`UC-21`):**
   - Thêm `GET /api/v1/audit-logs/export` (`COMPANY_ADMIN` only, hỗ trợ filter ngày/action/actor giống màn hình tra cứu), trả `text/csv; charset=UTF-8` có BOM cho Excel tiếng Việt, lọc sạch mọi PII trước khi xuất và ghi nhận sự kiện `EXPORT_AUDIT_LOG`.
-- [ ] `62. KAN-169` `[QA]` **Test TDD Nhóm 8 (`Offboarding`, `CSV Import`, `JOIN_REQUEST`, `Audit CSV`):**
+- [x] `62. KAN-169` `[QA]` **Test TDD Nhóm 8 (`Offboarding`, `CSV Import`, `JOIN_REQUEST`, `Audit CSV`):**
   - Kiểm chứng chặn offboard khi chưa chọn người nhận bàn giao, bàn giao đúng toàn bộ `owner_id` + thu hồi `document_acl` + `token_version`, chặn vượt trần thành viên khi Import CSV / duyệt `JOIN_REQUEST`, và kiểm tra file CSV Audit Log không rò rỉ PII.
-- [ ] `63. KAN-170` `[FE]` **Nâng cấp `UsersTab.tsx`, `AuditLogsTab.tsx` & Trang Xin Gia nhập (`/join`):**
+- [x] `63. KAN-170` `[FE]` **Nâng cấp `UsersTab.tsx`, `AuditLogsTab.tsx` & Trang Xin Gia nhập (`/join`):**
   - `UsersTab.tsx`: Modal Offboarding chọn người bàn giao tài liệu; nút Import CSV nhân sự kèm bảng xem trước & kết quả từng dòng; sub-tab/danh sách Duyệt `JOIN_REQUEST` + hiển thị/tạo lại mã mời công ty.
   - `AuditLogsTab.tsx`: Nút **Xuất CSV** giữ nguyên bộ lọc hiện tại.
   - `JoinWorkspacePage.tsx` (`/join`): Cho phép nhân viên mới nhập mã mời công ty để gửi yêu cầu gia nhập (gắn link từ `LoginPage`).
@@ -84,15 +84,15 @@
 ### Nhóm 9 (`KAN-159` — Ưu tiên 3): Nền tảng `SYSTEM_ADMIN` (`UC-02`) (`05/01 → 07/01/2027`)
 **Mục tiêu đầu-cuối:** Hoàn thiện vai trò thứ 5 (`SYSTEM_ADMIN`) đang bỏ trống giao diện và API, tuân thủ tuyệt đối nguyên tắc cách ly nội dung tài liệu (`BR-SEC-01`).
 
-- [ ] `64. KAN-171` `[DB][BE]` **API Quản trị Nền tảng `SystemAdminController` (`UC-02`):**
-  - Flyway `V6__wave2_enterprise_requests.sql`: bảng `enterprise_requests` (yêu cầu nâng cấp `ENTERPRISE` kèm `custom_limits_jsonb`, trạng thái `PENDING / APPROVED / REJECTED`).
+- [x] `64. KAN-171` `[DB][BE]` **API Quản trị Nền tảng `SystemAdminController` (`UC-02`):**
+  - Flyway `V8__wave2_enterprise_requests.sql`: bảng `enterprise_requests` (yêu cầu nâng cấp `ENTERPRISE` kèm `custom_limits_jsonb`, trạng thái `PENDING / APPROVED / REJECTED`), seed gói `ENTERPRISE` và `SYSTEM_ADMIN` demo.
   - `SystemAdminController` (`/api/v1/platform/**`, khóa `@PreAuthorize("hasRole('SYSTEM_ADMIN')")`):
     - `GET /api/v1/platform/overview`: thống kê tổng hợp (số org, số user active, tổng dung lượng, tổng lượt AI — tuyệt đối không trả nội dung tài liệu).
     - `GET /api/v1/platform/tenants` & `PATCH /api/v1/platform/tenants/{orgId}/status`: xem danh sách công ty, khóa (`SUSPENDED`) hoặc mở khóa (`ACTIVE`).
     - `GET /api/v1/platform/plans` & `PUT /api/v1/platform/plans/{code}`: cấu hình hạn mức mặc định các gói.
     - `GET /api/v1/platform/enterprise-requests` & `POST .../{approve,reject}`: duyệt yêu cầu `ENTERPRISE` với `custom_limits_jsonb`.
   - Thêm `POST /api/v1/billing/enterprise-request` cho `COMPANY_ADMIN` gửi yêu cầu gói `ENTERPRISE`.
-- [ ] `65. KAN-172` `[QA]` **Test TDD & Bảo mật `SYSTEM_ADMIN` (`BR-SEC-01`):**
+- [x] `65. KAN-172` `[QA]` **Test TDD & Bảo mật `SYSTEM_ADMIN` (`BR-SEC-01`):**
   - Kiểm chứng `COMPANY_ADMIN` / `DOC_OWNER` gọi `/api/v1/platform/**` bị chặn `403`.
   - Kiểm chứng `SYSTEM_ADMIN` gọi bất kỳ API tài liệu/IDP/RAG/Audit nội bộ nào đều bị chặn `403`.
   - Kiểm chứng khóa Tenant `SUSPENDED` thì user thuộc Tenant đó lập tức bị chặn đăng nhập/refresh/gọi API.
