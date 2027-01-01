@@ -1,7 +1,13 @@
 package com.pulsewiki.billing.service;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.pulsewiki.audit.service.AuditEventService;
+import com.pulsewiki.auth.model.entity.OrganizationEntity;
+import com.pulsewiki.auth.model.entity.UserEntity;
 import com.pulsewiki.auth.model.enums.Role;
+import com.pulsewiki.auth.repository.OrganizationRepository;
+import com.pulsewiki.auth.repository.UserRepository;
 import com.pulsewiki.auth.security.UserPrincipal;
 import com.pulsewiki.billing.dto.request.UpgradePlanRequest;
 import com.pulsewiki.billing.dto.response.BillingSubscriptionResponse;
@@ -15,6 +21,12 @@ import com.pulsewiki.billing.model.enums.SubscriptionStatus;
 import com.pulsewiki.billing.repository.PlanRepository;
 import com.pulsewiki.billing.repository.SubscriptionRepository;
 import com.pulsewiki.common.exception.ApiException;
+import com.pulsewiki.platform.dto.request.CreateEnterpriseRequestBody;
+import com.pulsewiki.platform.dto.response.EnterpriseRequestResponse;
+import com.pulsewiki.platform.model.entity.EnterpriseRequestEntity;
+import com.pulsewiki.platform.model.enums.EnterpriseRequestStatus;
+import com.pulsewiki.platform.repository.EnterpriseRequestRepository;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,6 +34,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -38,6 +51,10 @@ public class BillingService {
     private final OrgQuotaService orgQuotaService;
     private final QuotaGuardService quotaGuardService;
     private final AuditEventService auditEventService;
+    private final EnterpriseRequestRepository enterpriseRequestRepository;
+    private final OrganizationRepository organizationRepository;
+    private final UserRepository userRepository;
+    private final ObjectMapper objectMapper;
 
     public BillingService(
             PlanRepository planRepository,
@@ -46,11 +63,40 @@ public class BillingService {
             QuotaGuardService quotaGuardService,
             AuditEventService auditEventService
     ) {
+        this(
+                planRepository,
+                subscriptionRepository,
+                orgQuotaService,
+                quotaGuardService,
+                auditEventService,
+                null,
+                null,
+                null,
+                new ObjectMapper()
+        );
+    }
+
+    @Autowired
+    public BillingService(
+            PlanRepository planRepository,
+            SubscriptionRepository subscriptionRepository,
+            OrgQuotaService orgQuotaService,
+            QuotaGuardService quotaGuardService,
+            AuditEventService auditEventService,
+            EnterpriseRequestRepository enterpriseRequestRepository,
+            OrganizationRepository organizationRepository,
+            UserRepository userRepository,
+            ObjectMapper objectMapper
+    ) {
         this.planRepository = planRepository;
         this.subscriptionRepository = subscriptionRepository;
         this.orgQuotaService = orgQuotaService;
         this.quotaGuardService = quotaGuardService;
         this.auditEventService = auditEventService;
+        this.enterpriseRequestRepository = enterpriseRequestRepository;
+        this.organizationRepository = organizationRepository;
+        this.userRepository = userRepository;
+        this.objectMapper = objectMapper;
     }
 
     @Transactional(readOnly = true)
@@ -119,6 +165,13 @@ public class BillingService {
         }
         UUID orgId = principal.orgId();
         String targetCode = request.planCode().trim().toUpperCase(Locale.ROOT);
+        if ("ENTERPRISE".equals(targetCode)) {
+            throw new ApiException(
+                    HttpStatus.BAD_REQUEST,
+                    "BAD_REQUEST",
+                    "Gói ENTERPRISE cần gửi yêu cầu và được Quản trị viên nền tảng phê duyệt."
+            );
+        }
 
         PlanEntity targetPlan = planRepository.findByCode(targetCode)
                 .orElseThrow(() -> new ApiException(
@@ -179,6 +232,107 @@ public class BillingService {
                 targetPlan.getMonthlyAiQuota() + request.extraAiQuota(),
                 periodEnd
         );
+    }
+
+    @Transactional
+    public EnterpriseRequestResponse submitEnterpriseRequest(
+            UserPrincipal principal,
+            CreateEnterpriseRequestBody request
+    ) {
+        if (principal == null || principal.isSystemAdmin() || principal.orgId() == null
+                || principal.role() != Role.COMPANY_ADMIN) {
+            throw new ApiException(
+                    HttpStatus.FORBIDDEN,
+                    "AUTH_FORBIDDEN",
+                    "Chỉ Quản trị viên công ty mới có quyền gửi yêu cầu nâng cấp Enterprise."
+            );
+        }
+        UUID orgId = principal.orgId();
+        if (enterpriseRequestRepository.existsByOrgIdAndStatus(orgId, EnterpriseRequestStatus.PENDING)) {
+            throw new ApiException(
+                    HttpStatus.CONFLICT,
+                    "RESOURCE_ALREADY_EXISTS",
+                    "Công ty đang có một yêu cầu nâng cấp Enterprise chờ duyệt."
+            );
+        }
+
+        Map<String, Integer> requestedLimits = new LinkedHashMap<>();
+        if (request.maxMembers() != null) requestedLimits.put("maxMembers", request.maxMembers());
+        if (request.maxDepartments() != null) requestedLimits.put("maxDepartments", request.maxDepartments());
+        if (request.maxDocuments() != null) requestedLimits.put("maxDocuments", request.maxDocuments());
+        if (request.maxStorageGb() != null) requestedLimits.put("maxStorageGb", request.maxStorageGb());
+        if (request.monthlyAiQuota() != null) requestedLimits.put("monthlyAiQuota", request.monthlyAiQuota());
+
+        EnterpriseRequestEntity entity = new EnterpriseRequestEntity();
+        entity.setOrgId(orgId);
+        entity.setRequestedBy(principal.userId());
+        entity.setContactEmail(trimToNull(request.contactEmail()));
+        entity.setNote(trimToNull(request.note()));
+        entity.setCustomLimitsJsonb(toJson(requestedLimits));
+        entity.setStatus(EnterpriseRequestStatus.PENDING);
+        entity = enterpriseRequestRepository.save(entity);
+
+        auditEventService.record(
+                orgId,
+                principal.userId(),
+                "SUBMIT_ENTERPRISE_REQUEST",
+                "ENTERPRISE_REQUEST",
+                entity.getId(),
+                Map.of("status", "PENDING")
+        );
+
+        return toEnterpriseResponse(entity);
+    }
+
+    @Transactional(readOnly = true)
+    public List<EnterpriseRequestResponse> listOrgEnterpriseRequests(UserPrincipal principal) {
+        UUID orgId = requireCompanyOrgId(principal);
+        return enterpriseRequestRepository.findByOrgIdOrderByCreatedAtDesc(orgId).stream()
+                .map(this::toEnterpriseResponse)
+                .toList();
+    }
+
+    private EnterpriseRequestResponse toEnterpriseResponse(EnterpriseRequestEntity entity) {
+        String orgName = organizationRepository == null
+                ? "Tổ chức"
+                : organizationRepository.findById(entity.getOrgId())
+                        .map(OrganizationEntity::getName)
+                        .orElse("Tổ chức");
+        String requesterName = userRepository == null
+                ? "Quản trị viên"
+                : userRepository.findById(entity.getRequestedBy())
+                        .map(UserEntity::getFullName)
+                        .orElse("Quản trị viên");
+
+        return new EnterpriseRequestResponse(
+                entity.getId(),
+                entity.getOrgId(),
+                orgName,
+                entity.getRequestedBy(),
+                requesterName,
+                entity.getContactEmail(),
+                entity.getNote(),
+                entity.getCustomLimitsJsonb(),
+                entity.getStatus(),
+                entity.getReviewNote(),
+                entity.getReviewedBy(),
+                entity.getReviewedAt(),
+                entity.getCreatedAt()
+        );
+    }
+
+    private String toJson(Object value) {
+        try {
+            return objectMapper.writeValueAsString(value);
+        } catch (JsonProcessingException ex) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "BAD_REQUEST", "Không thể tuần tự hóa dữ liệu.");
+        }
+    }
+
+    private static String trimToNull(String value) {
+        if (value == null) return null;
+        String trimmed = value.trim();
+        return trimmed.isEmpty() ? null : trimmed;
     }
 
     private static UUID requireCompanyOrgId(UserPrincipal principal) {

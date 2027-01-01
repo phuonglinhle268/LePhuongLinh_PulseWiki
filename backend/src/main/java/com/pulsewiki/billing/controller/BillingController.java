@@ -6,7 +6,10 @@ import com.pulsewiki.billing.dto.response.BillingSubscriptionResponse;
 import com.pulsewiki.billing.dto.response.BillingUsageResponse;
 import com.pulsewiki.billing.dto.response.PlanResponse;
 import com.pulsewiki.billing.service.BillingService;
+import com.pulsewiki.platform.dto.request.CreateEnterpriseRequestBody;
+import com.pulsewiki.platform.dto.response.EnterpriseRequestResponse;
 import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -52,5 +55,20 @@ public class BillingController {
     ) {
         UserPrincipal principal = UserPrincipal.current();
         return ResponseEntity.ok(billingService.upgradeMockPlan(principal, request));
+    }
+
+    @PostMapping("/enterprise-request")
+    public ResponseEntity<EnterpriseRequestResponse> submitEnterpriseRequest(
+            @Valid @RequestBody CreateEnterpriseRequestBody request
+    ) {
+        UserPrincipal principal = UserPrincipal.current();
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(billingService.submitEnterpriseRequest(principal, request));
+    }
+
+    @GetMapping("/enterprise-requests")
+    public ResponseEntity<List<EnterpriseRequestResponse>> listOrgEnterpriseRequests() {
+        UserPrincipal principal = UserPrincipal.current();
+        return ResponseEntity.ok(billingService.listOrgEnterpriseRequests(principal));
     }
 }
