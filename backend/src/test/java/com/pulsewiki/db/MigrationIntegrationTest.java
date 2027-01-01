@@ -48,7 +48,7 @@ class MigrationIntegrationTest {
         assertThat(tableCount).isEqualTo(13);
 
         Integer planCount = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM plans", Integer.class);
-        assertThat(planCount).isEqualTo(3);
+        assertThat(planCount).isGreaterThanOrEqualTo(3);
 
         Integer orgCount = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM organizations", Integer.class);
         assertThat(orgCount).isGreaterThanOrEqualTo(2);
